@@ -6,7 +6,7 @@ English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 [Download for macOS](https://ixiehao.github.io/Any2WebP/download/) · [Windows x64 preview](https://ixiehao.github.io/Any2WebP/#windows-preview) · [Website](https://ixiehao.github.io/Any2WebP/) · [MIT license](LICENSE)
 
-![Any2WebP comparing the Teal Hummingbird GIF and its lossless WebP export side by side](docs/assets/any2webp-en.png)
+<img src="website/assets/display/workspace-en-1440.webp" width="720" alt="Any2WebP comparing the Teal Hummingbird GIF and its lossless WebP export side by side">
 
 *The GIF and lossless WebP shown here are the files used in the comparison below.*
 
@@ -36,9 +36,11 @@ Conversion runs locally, and WebP encoding uses the bundled libwebp. Large anima
 
 Any2WebP exported **Teal Hummingbird** from GIF to lossless WebP, preserving its 60 frames, transparent background, and 3-second loop.
 
+The two previews show the same first frame. Open the original GIF or WebP by selecting its format name.
+
 | [GIF · 1.08 MB](docs/assets/hummingbird-loop.gif) | [WebP · 748.9 KB](docs/assets/hummingbird-loop.webp) |
 | --- | --- |
-| <img src="docs/assets/hummingbird-loop.gif" width="230" alt="Teal hummingbird and coral-orange flower, GIF"> | <img src="docs/assets/hummingbird-loop.webp" width="230" alt="Teal hummingbird and coral-orange flower, WebP"> |
+| <img src="website/assets/display/hummingbird-poster.webp" width="230" alt="Teal hummingbird and coral-orange flower, GIF"> | <img src="website/assets/display/hummingbird-poster.webp" width="230" alt="Teal hummingbird and coral-orange flower, WebP"> |
 
 The WebP export is **334.5 KB (30.9%) smaller** in this example. [Play the comparison on the website](https://ixiehao.github.io/Any2WebP/#formats) · [Google’s animated WebP FAQ](https://developers.google.com/speed/webp/faq)
 
