@@ -20,7 +20,24 @@ const translations = Object.entries(locales);
 const guideEntries = Object.entries(guides);
 const pageUrl = (t, leaf = "") => site + t.route + leaf;
 const pathPrefix = (t, leaf = "") => "../".repeat(Number(Boolean(t.route)) + Number(Boolean(leaf))) || "./";
-const workspaceImage = key => "assets/workspace-" + key + ".png?v=hummingbird-kb";
+const displayImage = (name, key, width) => "assets/display/" + name + "-" + key + "-" + width + ".webp";
+const workspaceWidths = [800, 1440];
+const tutorialWidths = [800, 1520];
+const workspaceSizes = "(max-width: 640px) calc(100vw - 32px), (max-width: 744px) calc(100vw - 64px), " +
+  "(max-width: 975px) 680px, (max-width: 1184px) calc(60.78vw - 64.43px), 656px";
+const tutorialSizes = "(max-width: 640px) calc(100vw - 32px), (max-width: 824px) calc(100vw - 64px), 760px";
+const siteIcon = "assets/display/site-icon.png";
+const poster = "assets/display/hummingbird-poster.webp";
+const playbackFrames = "assets/display/hummingbird-frames.webp";
+const shareImage = key => "assets/social/any2webp-" + key + ".png";
+const shareSize = { width: 1200, height: 630 };
+
+function screenshotAttributes(name, key, widths, height, sizes, prefix) {
+  const width = widths.at(-1);
+  const src = prefix + displayImage(name, key, width);
+  const srcset = widths.map(candidate => prefix + displayImage(name, key, candidate) + " " + candidate + "w").join(", ");
+  return 'src="' + src + '" srcset="' + srcset + '" sizes="' + sizes + '" width="' + width + '" height="' + height + '"';
+}
 const versionedStyles = "style.css?v=8";
 const demoFiles = {
   gif: "docs/assets/hummingbird-loop.gif",
@@ -47,7 +64,7 @@ function head(t, prefix, canonical, extra = "") {
     "  <title>" + escape(t.title) + "</title>",
     '  <meta name="description" content="' + escape(t.description) + '">',
     '  <link rel="canonical" href="' + canonical + '">',
-    '  <link rel="icon" href="' + prefix + 'assets/icon.png">',
+    '  <link rel="icon" href="' + prefix + siteIcon + '">',
     '  <link rel="stylesheet" href="' + prefix + versionedStyles + '">',
     extra,
     "</head>",
@@ -63,7 +80,7 @@ function masthead(t, prefix, leaf = "") {
     '<a lang="' + target.lang + '" hreflang="' + target.lang + '" href="' + prefix + target.route + leaf +
     (target === t ? '" aria-current="page"' : '"') + '>' + target.label + '</a>').join("");
   return '<header class="masthead container"><a class="brand" href="' + home +
-    '"><img src="' + prefix + 'assets/icon.png" width="34" height="34" alt="">Any2WebP</a>' +
+    '"><img src="' + prefix + siteIcon + '" width="34" height="34" alt="">Any2WebP</a>' +
     '<div class="nav"><nav aria-label="' + escape(t.features + " / " + t.formats) + '">' + sections +
     '</nav><nav class="languages" aria-label="' + escape(t.languageMenu) +
     '">' + languages + '</nav></div></header>';
@@ -77,7 +94,7 @@ function footer(t) {
 
 function publicHead(key, t, copy, leaf = "", structuredData = "") {
   const url = pageUrl(t, leaf);
-  const image = site + workspaceImage(key);
+  const image = site + shareImage(key);
   const alternates = translations.map(([, target]) =>
     '  <link rel="alternate" hreflang="' + target.lang + '" href="' + pageUrl(target, leaf) + '">');
   return head({ ...copy, lang: t.lang }, pathPrefix(t, leaf), url, [
@@ -90,8 +107,13 @@ function publicHead(key, t, copy, leaf = "", structuredData = "") {
     '  <meta property="og:description" content="' + escape(copy.description) + '">',
     '  <meta property="og:url" content="' + url + '">',
     '  <meta property="og:image" content="' + image + '">',
-    '  <meta property="og:image:alt" content="' + escape(t.screenshotAlt) + '">',
+    '  <meta property="og:image:type" content="image/png">',
+    '  <meta property="og:image:width" content="' + shareSize.width + '">',
+    '  <meta property="og:image:height" content="' + shareSize.height + '">',
+    '  <meta property="og:image:alt" content="' + escape(t.shareAlt) + '">',
     '  <meta name="twitter:card" content="summary_large_image">',
+    '  <meta name="twitter:image" content="' + image + '">',
+    '  <meta name="twitter:image:alt" content="' + escape(t.shareAlt) + '">',
     structuredData,
   ].filter(Boolean).join("\n"));
 }
@@ -108,7 +130,7 @@ function softwareMetadata(key, t) {
     operatingSystem: "macOS 26.0+",
     processorRequirements: "Apple Silicon",
     downloadUrl: dmg,
-    screenshot: site + workspaceImage(key),
+    screenshot: site + displayImage("workspace", key, workspaceWidths.at(-1)),
     license: repo + "/blob/main/LICENSE",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD", url: dmg },
     featureList: t.cards.map(([, title]) => title),
@@ -140,7 +162,6 @@ function onlineConverter(t) {
 
 function page(key, t) {
   const prefix = pathPrefix(t);
-  const screenshot = workspaceImage(key);
   const featureCards = t.cards.map(([name, title, text]) =>
     '<article class="feature"><div class="feature-icon">' + icon(name) + '</div><h3>' + escape(title) +
     '</h3><p>' + escape(text) + '</p></article>').join("\n");
@@ -156,8 +177,8 @@ function page(key, t) {
     const assetPath = prefix + "assets/hummingbird-loop." + ext;
     const bytes = demoSizes[ext];
     return '<figure><div class="demo-image" role="img" aria-label="' + escape(t.demoAlt) + '"><img src="' + prefix +
-      'assets/hummingbird-poster.png" width="480" height="336" loading="lazy" alt="">' +
-      '<canvas width="480" height="336" aria-hidden="true" hidden></canvas></div><figcaption><a href="' +
+      poster + '" width="320" height="224" loading="lazy" decoding="async" alt="">' +
+      '<canvas width="320" height="224" aria-hidden="true" hidden></canvas></div><figcaption><a href="' +
       assetPath + '">' + label + '</a><span title="' +
       escape(new Intl.NumberFormat(t.lang).format(bytes) + " " + t.demoByteUnit) + '">' +
       escape(sizeText(bytes)) + '</span></figcaption></figure>';
@@ -181,14 +202,14 @@ function page(key, t) {
     '<a class="text-action" href="#online">' + escape(t.online.shortTitle) + '</a></div>',
     '      <div class="requirements">' + escape(t.requirement) + '</div>',
     '    </div>',
-    '    <figure class="hero-image"><img src="' + prefix + screenshot + '" width="2480" height="1550" fetchpriority="high" alt="' + escape(t.screenshotAlt) +
-    '"><figcaption>' + escape(t.screenshotCaption) + '</figcaption></figure>',
+    '    <figure class="hero-image"><img ' + screenshotAttributes("workspace", key, workspaceWidths, 900, workspaceSizes, prefix) +
+    ' fetchpriority="high" alt="' + escape(t.screenshotAlt) + '"><figcaption>' + escape(t.screenshotCaption) + '</figcaption></figure>',
     '  </div></section>',
     '  <section class="container section" id="features"><h2>' + escape(t.featureHeading) + '</h2><div class="feature-grid">' + featureCards + '</div></section>',
     onlineConverter(t),
     '  <section class="container section formats" id="formats"><h2>' + escape(t.formatHeading) + '</h2><div class="format-grid">',
     '    <article class="format-card"><h3>' + escape(t.moving) + '</h3><p>' + escape(t.formatDescription) + '</p>',
-    '      <div class="sample-pair" data-frames="' + prefix + 'assets/hummingbird-frames.webp">' + sample("GIF", "gif") + sample("WebP", "webp") + '</div>',
+    '      <div class="sample-pair" data-frames="' + prefix + playbackFrames + '">' + sample("GIF", "gif") + sample("WebP", "webp") + '</div>',
     '      <p class="demo-note"><strong>' + escape(difference) + '</strong> ' + escape(t.demoNote) + '</p>',
     '      <button class="demo-play" type="button" data-play="' + escape(t.demoPlay) +
     '" data-pause="' + escape(t.demoPause) + '" data-resume="' + escape(t.demoResume) +
@@ -226,12 +247,15 @@ function guidePage(key, t, slug, guide) {
   const steps = guide.steps.map(step => '<li>' + escape(step) + '</li>').join("\n");
   const relatedSlug = guides[slug].related;
   const related = guides[relatedSlug][key];
-  const { width, height } = guideScreenshotSize;
+  const tutorialHeight = Math.round(tutorialWidths.at(-1) * guideScreenshotSize.height / guideScreenshotSize.width);
   const figures = guideScreens[slug].map(scene => {
     const [alt, caption] = scene[key];
     const path = prefix + guideScreenshotPath(scene.id, key);
-    return '    <figure class="guide-shot"><a href="' + path + '"><img src="' + path +
-      '" width="' + width + '" height="' + height + '" loading="lazy" decoding="async" alt="' + escape(alt) +
+    const image = scene.id === "gif-export"
+      ? screenshotAttributes("workspace", key, workspaceWidths, 900, tutorialSizes, prefix)
+      : screenshotAttributes(scene.id, key, tutorialWidths, tutorialHeight, tutorialSizes, prefix);
+    return '    <figure class="guide-shot"><a href="' + path + '"><img ' + image +
+      ' loading="lazy" decoding="async" alt="' + escape(alt) +
       '"></a><figcaption>' + escape(caption) + '</figcaption></figure>';
   });
   return publicHead(key, t, { ...guide, title: guide.title + " | Any2WebP" }, leaf) + "\n" + [
@@ -285,15 +309,30 @@ const assets = {
   "THIRD-PARTY-NOTICES.txt": "docs/THIRD-PARTY-NOTICES.txt",
   "LICENSE": "LICENSE",
 };
+for (const path of [siteIcon, poster, playbackFrames]) assets[path] = "website/" + path;
+for (const [key] of translations) {
+  const share = shareImage(key);
+  assets[share] = "website/" + share;
+  for (const width of workspaceWidths) {
+    const path = displayImage("workspace", key, width);
+    assets[path] = "website/" + path;
+  }
+}
 for (const scenes of Object.values(guideScreens)) {
   for (const scene of scenes) {
     for (const [key] of translations) {
       const path = guideScreenshotPath(scene.id, key);
       assets[path] = "website/" + path;
+      if (scene.id === "gif-export") continue;
+      for (const width of tutorialWidths) {
+        const display = displayImage(scene.id, key, width);
+        assets[display] = "website/" + display;
+      }
     }
   }
 }
-await mkdir(join(output, "assets/tutorials"), { recursive: true });
+await Promise.all(["display", "social", "tutorials"].map(folder =>
+  mkdir(join(output, "assets", folder), { recursive: true })));
 await Promise.all(Object.entries(assets).map(([destination, source]) =>
   copyFile(join(root, source), join(output, destination))));
 for (const [key, t] of translations) {

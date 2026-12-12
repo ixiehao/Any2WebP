@@ -5,6 +5,41 @@ import { guideScreens, guideScreenshotPath, guideScreenshotSize } from "./guide-
 
 const output = resolve(process.argv[2] || "dist/website");
 const read = file => readFile(resolve(output, file), "utf8");
+const asset = path => readFile(resolve(output, path));
+const publishedAsset = (path, page) => {
+  const url = new URL(path, page).href;
+  assert.ok(url.startsWith(site + "assets/"), url);
+  return url.slice(site.length);
+};
+
+async function losslessWebp(path, width, height) {
+  const data = await asset(path);
+  assert.equal(data.toString("ascii", 8, 16), "WEBPVP8L", path);
+  const dimensions = data.readUInt32LE(21);
+  assert.equal((dimensions & 0x3fff) + 1, width, path);
+  assert.equal(((dimensions >>> 14) & 0x3fff) + 1, height, path);
+}
+
+async function verifyScreenshot(tag, url, name, locale, variants, originalSize) {
+  const attrs = Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
+  const height = width => Math.round(width * originalSize.height / originalSize.width);
+  const large = variants.at(-1);
+  const path = width => "assets/display/" + name + "-" + locale + "-" + width + ".webp";
+  assert.equal(publishedAsset(attrs.src, url), path(large));
+  assert.equal(attrs.width, String(large));
+  assert.equal(attrs.height, String(height(large)));
+  assert.ok(attrs.sizes && attrs.alt);
+  const candidates = attrs.srcset.split(", ");
+  assert.equal(candidates.length, variants.length);
+  for (const [i, candidate] of candidates.entries()) {
+    const [src, descriptor] = candidate.split(" ");
+    const width = variants[i];
+    assert.equal(descriptor, width + "w");
+    assert.equal(publishedAsset(src, url), path(width));
+    await losslessWebp(path(width), width, height(width));
+  }
+  return attrs;
+}
 const site = "https://ixiehao.github.io/Any2WebP/";
 const languages = [["en", ""], ["zh-CN", "zh/"], ["ja", "ja/"]];
 const guides = {
@@ -18,6 +53,7 @@ const expectedUrls = languages.flatMap(([, route]) => pages.map(page => site + r
 const titles = new Set();
 const descriptions = new Set();
 const windowsDownloads = new Set();
+const workspaceSize = { width: 1440, height: 900 };
 
 const wasm = await readFile(resolve(output, "online-converter.wasm"));
 assert.equal(wasm.subarray(0, 8).toString("hex"), "0061736d01000000");
@@ -26,7 +62,15 @@ assert.match(await read("ONLINE-CONVERTER-NOTICES.txt"), /image-webp/);
 const sitemap = await read("sitemap.xml");
 assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).sort(), expectedUrls.sort());
 
+await losslessWebp("assets/display/hummingbird-poster.webp", 320, 224);
+await losslessWebp("assets/display/hummingbird-frames.webp", 2560, 1792);
 for (const [lang, route] of languages) {
+  const locale = route.slice(0, -1) || "en";
+  const social = "assets/social/any2webp-" + locale + ".png";
+  const card = await asset(social);
+  assert.equal(card.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.equal(card.readUInt32BE(16), 1200);
+  assert.equal(card.readUInt32BE(20), 630);
   const download = await read(route + "download/index.html");
   assert.match(download, /<meta name="robots" content="noindex">/);
   assert.match(download, /http-equiv="refresh" content="0;url=https:\/\/github.com\/ixiehao\/Any2WebP\/releases\/latest\/download\//);
@@ -44,6 +88,14 @@ for (const [lang, route] of languages) {
     assert.ok(html.includes('<html lang="' + lang + '">'));
     assert.ok(html.includes('<link rel="canonical" href="' + url + '">'));
     assert.ok(html.includes('<meta property="og:url" content="' + url + '">'));
+    assert.ok(html.includes('<meta property="og:image" content="' + site + social + '">'));
+    assert.ok(html.includes('<meta name="twitter:image" content="' + site + social + '">'));
+    assert.match(html, /<meta property="og:image:type" content="image\/png">/);
+    assert.match(html, /<meta property="og:image:width" content="1200">/);
+    assert.match(html, /<meta property="og:image:height" content="630">/);
+    const imageAlt = html.match(/<meta property="og:image:alt" content="([^"]+)">/)?.[1];
+    assert.ok(imageAlt && html.includes('<meta name="twitter:image:alt" content="' + imageAlt + '">'));
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
     assert.doesNotMatch(html, /<meta name="robots" content="noindex">/);
     assert.equal([...html.matchAll(/<h1[ >]/g)].length, 1);
     assert.ok(html.includes('<link rel="alternate" hreflang="x-default" href="' + site + page + '">'));
@@ -59,22 +111,34 @@ for (const [lang, route] of languages) {
       assert.ok(html.includes('href="../#formats"'));
       assert.ok(html.includes('href="../' + guides[page] + '"'));
       assert.doesNotMatch(html, /<script\b/);
-      const locale = route.slice(0, -1) || "en";
       const shots = guideScreens[page.slice(0, -1)];
-      const images = [...html.matchAll(/<figure class="guide-shot"><a href="([^"]+)"><img src="([^"]+)"[^>]* alt="([^"]+)"><\/a><figcaption>([^<]+)<\/figcaption><\/figure>/g)];
+      const images = [...html.matchAll(/<figure class="guide-shot"><a href="([^"]+)">(<img [^>]+>)<\/a><figcaption>([^<]+)<\/figcaption><\/figure>/g)];
       assert.equal(images.length, shots.length);
-      for (const [index, [, link, src]] of images.entries()) {
-        const path = guideScreenshotPath(shots[index].id, locale);
-        assert.equal(new URL(link, url).href, site + path);
-        assert.equal(link, src);
-        const asset = await readFile(resolve(output, path));
-        assert.equal(asset.toString("ascii", 8, 12), "WEBP");
+      for (const [index, [, link, img]] of images.entries()) {
+        const { id } = shots[index];
+        const path = guideScreenshotPath(id, locale);
+        assert.equal(publishedAsset(link, url), path);
+        assert.equal((await asset(path)).toString("ascii", 8, 12), "WEBP");
+        const attrs = id === "gif-export"
+          ? await verifyScreenshot(img, url, "workspace", locale, [800, 1440], workspaceSize)
+          : await verifyScreenshot(img, url, id, locale, [800, 1520], guideScreenshotSize);
+        assert.equal(attrs.loading, "lazy");
+        assert.equal(attrs.decoding, "async");
       }
-      assert.ok(html.includes('width="' + guideScreenshotSize.width + '" height="' + guideScreenshotSize.height + '"'));
     } else {
       const hero = html.match(/<section class="hero"[^>]*>([\s\S]*?)<\/section>/)?.[1];
       const online = html.match(/<section class="container section online-converter" id="online"[^>]*>([\s\S]*?)<\/section>/)?.[1];
       assert.ok(hero?.includes('href="#online"'));
+      const heroImage = hero.match(/<img [^>]+>/)?.[0];
+      assert.ok(heroImage, url + " must have a hero screenshot");
+      const attrs = await verifyScreenshot(heroImage, url, "workspace", locale, [800, 1440], workspaceSize);
+      assert.equal(attrs.fetchpriority, "high");
+      assert.notEqual(attrs.loading, "lazy");
+      assert.equal([...html.matchAll(/fetchpriority="high"/g)].length, 1);
+      assert.match(html, /class="sample-pair" data-frames="[^"]*assets\/display\/hummingbird-frames\.webp"/);
+      assert.equal([...html.matchAll(/<img [^>]*hummingbird-poster\.webp" width="320" height="224" loading="lazy" decoding="async"/g)].length, 2);
+      for (const ext of ["gif", "webp"]) assert.ok(html.includes('assets/hummingbird-loop.' + ext + '"'));
+
       assert.ok(!hero.includes('type="file"'));
       const windowsAsset = hero.match(/href="(https:\/\/github\.com\/ixiehao\/Any2WebP\/releases\/download\/v([0-9]+\.[0-9]+\.[0-9]+)-preview\/Any2WebP-\2-windows-preview_x64-setup\.exe)"/);
       assert.ok(windowsAsset, url + " links to the Windows x64 preview installer");
@@ -93,6 +157,7 @@ for (const [lang, route] of languages) {
       assert.equal(data["@type"], "SoftwareApplication");
       assert.equal(data.url, url);
       assert.equal(data.inLanguage, lang);
+      assert.equal(data.screenshot, new URL(attrs.src, url).href);
       assert.equal(data.offers.price, "0");
       assert.ok(hero.includes('<a class="button" href="' + data.downloadUrl + '"'));
       assert.ok(online.includes('href="' + data.downloadUrl + '"'));

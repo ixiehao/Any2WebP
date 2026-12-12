@@ -26,17 +26,15 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/website
 
 ## 图片和下载素材
 
-| 素材 | 可复用文件 | 规格 |
-| --- | --- | --- |
-| 应用截图 | [简体中文](../docs/assets/any2webp-zh-CN.png) · [English](../docs/assets/any2webp-en.png) · [日本語](../docs/assets/any2webp-ja.png) | 2480 × 1550 PNG，展示 Any2WebP v0.2.30 的无损转换。以青羽蜂鸟 GIF（1,083,393 字节）为源，导出的 WebP 为 748,866 字节。 |
-| 产品图标 | [Any2WebP 图标](../src-tauri/icons/icon.png) | 1024 × 1024 PNG。 |
-| 动图体积对照 | [青羽蜂鸟 GIF](../docs/assets/hummingbird-loop.gif) · [无损 WebP](../docs/assets/hummingbird-loop.webp) | 使用截图中的文件。480 × 336，60 帧，3 秒无限循环，保留透明背景。GIF 1,083,393 字节，WebP 748,866 字节，体积减小 30.9%。 |
-| 规格说明 | Apple Silicon，macOS 26.0 或更新版本 | 视频需要 FFmpeg 和 ffprobe。图片转换可直接使用。 |
-| 开源说明 | [MIT 许可证](../LICENSE) · [第三方许可](../NOTICE.md) | 下载与源代码均指向官方 GitHub 仓库。 |
+| 素材 | 位置与用途 |
+| --- | --- |
+| 首页与 README 截图 | `assets/display/workspace-{en,zh,ja}-{800,1440}.webp`。使用 2480 × 1550 的[原始界面截图](../docs/assets/)导出无损 WebP。首页按宽度和像素密度选图，README 用 1440 × 900 图按 720 px 展示。GIF 转换教程也复用这组文件。 |
+| 其余教程截图 | `assets/display/` 提供 800 × 502 和 1520 × 954 的无损 WebP。页面按需加载，点击仍可打开 `assets/tutorials/` 下对应语言的 2480 × 1556 原尺寸图。 |
+| 网站图标与旧地址 | 正式图标导出的 72 × 72 PNG 用于页眉和 favicon。原图标、原截图 PNG、旧首帧和播放帧图继续随站点发布，供已有公开链接和缓存页面使用。 |
+| 分享卡 | `assets/social/any2webp-{en,zh,ja}.png`。1200 × 630 的 sRGB PNG，使用正式图标、对应语言的界面和简介。首页与教程按语种共用，Open Graph 和 X 使用同一绝对 HTTPS 地址。 |
+| 动图播放 | `assets/display/hummingbird-poster.webp` 是 320 × 224 的无损首帧，供官网和三个 README 共用。官网滚动到对照区时加载 8 列的 320 × 224 无损播放帧图，可同步暂停和继续。开启「减少动态效果」时点播放才加载帧图。 |
+| 原始对照文件 | [青羽蜂鸟 GIF](../docs/assets/hummingbird-loop.gif) · [无损 WebP](../docs/assets/hummingbird-loop.webp)。480 × 336，60 帧，3 秒无限循环，有透明背景。GIF 1,083,393 字节，WebP 748,866 字节，体积减小 30.9%。页面的体积按这两个文件计算，并提供直接链接。 |
 
-教程截图来自隔离的 WebKit 测试窗口，使用当前软件界面、编解码程序和青羽蜂鸟示例及其衍生素材。截图按语种保存于 `assets/tutorials/`，对应的替代文本和说明由 `guide-screens.mjs` 维护。点击截图可查看原尺寸。
+教程截图来自隔离的 WebKit 测试窗口，使用发布版软件界面、编解码程序和青羽蜂鸟示例及其衍生素材。截图的替代文本和说明由 `guide-screens.mjs` 维护。调整截图时，用 `cwebp -lossless -z 9 -resize 宽度 0` 从原图导出显示图，在手机和高像素密度桌面检查细字，保留公开的全尺寸教程链接。分享卡从同一批公开素材排版，导出 PNG 后保留 sRGB 配置并无损压缩。
 
-### 页面信息
-
-- 构建时从两份动图文件读取字节数，以十进制 KB、MB 显示体积并计算百分比。替换素材时同步更新三语 README、首帧海报和播放帧图。
-- 首屏使用对应语言的静态应用截图。动图进入可见范围后同步播放，可以在同一帧暂停或继续。开启「减少动态效果」时，显示首帧，点击后播放。网页用 8 列的无损 WebP 帧图同步播放，并提供实际 GIF 和 WebP 文件链接。帧图从真实 WebP 成品提取，生成时逐帧核对 GIF 和 WebP 的可见像素、透明度与帧延时一致。
+原始 GIF 与 WebP 的可见像素、透明度与帧延时逐帧相同。播放帧图从原始 WebP 成品取帧，等比缩小显示；README 展示同一首帧，按格式名打开两份原始文件。更新样例时同步核对三语 README、每帧延时、循环、首帧和播放帧图的对应关系。

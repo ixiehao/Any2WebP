@@ -6,7 +6,7 @@
 
 [macOS 版をダウンロード](https://ixiehao.github.io/Any2WebP/ja/download/) · [Windows x64 プレビュー版](https://ixiehao.github.io/Any2WebP/ja/#windows-preview) · [公式サイト](https://ixiehao.github.io/Any2WebP/ja/) · [MIT ライセンス](LICENSE)
 
-![Any2WebP で青緑のハチドリの GIF と可逆 WebP の書き出し結果を比較](docs/assets/any2webp-ja.png)
+<img src="website/assets/display/workspace-ja-1440.webp" width="720" alt="Any2WebP で青緑のハチドリの GIF と可逆 WebP の書き出し結果を比較">
 
 *下の比較には、画面にある GIF と可逆 WebP を使っています。*
 
@@ -36,9 +36,11 @@
 
 Any2WebP で **「青緑のハチドリ」** の GIF を可逆 WebP に書き出し、60 フレーム、透明な背景、3 秒のループを維持しています。
 
+2 枚のプレビューは同じ最初のフレームです。形式名を選ぶと元のアニメーションを開けます。
+
 | [GIF · 1.08 MB](docs/assets/hummingbird-loop.gif) | [WebP · 748.9 KB](docs/assets/hummingbird-loop.webp) |
 | --- | --- |
-| <img src="docs/assets/hummingbird-loop.gif" width="230" alt="青緑のハチドリとコーラルオレンジの花、GIF 版"> | <img src="docs/assets/hummingbird-loop.webp" width="230" alt="青緑のハチドリとコーラルオレンジの花、WebP 版"> |
+| <img src="website/assets/display/hummingbird-poster.webp" width="230" alt="青緑のハチドリとコーラルオレンジの花、GIF 版"> | <img src="website/assets/display/hummingbird-poster.webp" width="230" alt="青緑のハチドリとコーラルオレンジの花、WebP 版"> |
 
 この例の WebP は GIF より **334.5 KB（30.9%）** 小さくなりました。[公式サイトで比較を再生](https://ixiehao.github.io/Any2WebP/ja/#formats) · [Google の WebP FAQ](https://developers.google.com/speed/webp/faq)
 

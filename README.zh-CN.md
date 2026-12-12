@@ -6,7 +6,7 @@
 
 [下载 macOS 版](https://ixiehao.github.io/Any2WebP/zh/download/) · [Windows x64 预览版](https://ixiehao.github.io/Any2WebP/zh/#windows-preview) · [官网](https://ixiehao.github.io/Any2WebP/zh/) · [MIT 许可证](LICENSE)
 
-![Any2WebP 同步对比青羽蜂鸟的 GIF 原图与无损 WebP 成品](docs/assets/any2webp-zh-CN.png)
+<img src="website/assets/display/workspace-zh-1440.webp" width="720" alt="Any2WebP 同步对比青羽蜂鸟的 GIF 原图与无损 WebP 成品">
 
 *下方对比使用截图中的 GIF 原图和无损 WebP 成品。*
 
@@ -36,9 +36,11 @@
 
 Any2WebP 将 **「青羽蜂鸟」** GIF 无损导出为 WebP，保留 60 帧、透明背景和 3 秒无限循环。
 
+两栏显示同一首帧，点击格式名打开原始动图。
+
 | [GIF · 1.08 MB](docs/assets/hummingbird-loop.gif) | [WebP · 748.9 KB](docs/assets/hummingbird-loop.webp) |
 | --- | --- |
-| <img src="docs/assets/hummingbird-loop.gif" width="230" alt="青羽蜂鸟与珊瑚橙花，GIF 版"> | <img src="docs/assets/hummingbird-loop.webp" width="230" alt="青羽蜂鸟与珊瑚橙花，WebP 版"> |
+| <img src="website/assets/display/hummingbird-poster.webp" width="230" alt="青羽蜂鸟与珊瑚橙花，GIF 版"> | <img src="website/assets/display/hummingbird-poster.webp" width="230" alt="青羽蜂鸟与珊瑚橙花，WebP 版"> |
 
 本例的 WebP 成品比 GIF 小 **334.5 KB（30.9%）**。[在官网播放对比](https://ixiehao.github.io/Any2WebP/zh/#formats) · [Google WebP 动图说明](https://developers.google.com/speed/webp/faq)
 
