@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.31
+
+- English. Fix a macOS issue that blocked comparison when an external drive updated the output file’s timestamp after the file closed. Replaced or edited outputs still show a warning.
+- 简体中文。修复 macOS 上外接磁盘在文件关闭后更新时间戳，导致刚导出的成品无法对比的问题。成品确实被修改或替换时仍会提示。
+- 日本語。macOS で外付けドライブがファイルを閉じた後にタイムスタンプを更新すると、書き出し直後の比較ができなくなる問題を修正しました。出力ファイルが編集・置換された場合は、引き続き警告を表示します。
+
 ## 0.2.30
 
 - English. The native About window includes project information and links. Check for Updates and Check Dependencies are in the Help menu. Follow System is the first option in the Language menu.
