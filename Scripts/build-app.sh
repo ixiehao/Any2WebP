@@ -17,6 +17,20 @@ fi
 
 export MACOSX_DEPLOYMENT_TARGET="$min_version"
 export CARGO_TARGET_DIR="$project/src-tauri/target"
+
+# Keep build-machine paths out of panic strings and other emitted Rust paths.
+separator=$'\x1f'
+if [[ -z "${CARGO_ENCODED_RUSTFLAGS+x}" ]]; then
+  read -r -a inherited_rustflags <<< "${RUSTFLAGS:-}"
+  CARGO_ENCODED_RUSTFLAGS=""
+  for flag in ${inherited_rustflags[@]+"${inherited_rustflags[@]}"}; do
+    CARGO_ENCODED_RUSTFLAGS+="${CARGO_ENCODED_RUSTFLAGS:+$separator}$flag"
+  done
+fi
+cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+CARGO_ENCODED_RUSTFLAGS+="${CARGO_ENCODED_RUSTFLAGS:+$separator}--remap-path-prefix=$project=/any2webp"
+CARGO_ENCODED_RUSTFLAGS+="$separator--remap-path-prefix=$cargo_home=/cargo"
+export CARGO_ENCODED_RUSTFLAGS
 mkdir -p "$CARGO_TARGET_DIR"
 lock="$CARGO_TARGET_DIR/.any2webp-build.lock"
 if ! mkdir "$lock" 2>/dev/null; then
@@ -48,6 +62,7 @@ case "$(uname -m)" in
   x86_64) triple=x86_64-apple-darwin ;;
 esac
 install -m 755 "src-tauri/binaries/any2webp-codec-$triple" "$bundle/MacOS/any2webp-codec"
+python3 Scripts/check-build-paths.py "$bundle/MacOS/any2webp" "$project" "$cargo_home"
 cp src-tauri/icons/icon.icns "$bundle/Resources/AppIcon.icns"
 cp LICENSE docs/THIRD-PARTY-NOTICES.txt docs/licenses/libwebp-PATENTS.txt "$bundle/Resources/"
 python3 Scripts/collect-rust-notices.py "$triple" "$bundle/Resources/RUST-NOTICES.txt"

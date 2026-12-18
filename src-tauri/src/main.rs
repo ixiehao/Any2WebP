@@ -194,13 +194,16 @@ fn codec_path() -> AppResult<PathBuf> {
     if bundled.is_file() {
         return Ok(bundled);
     }
-    #[cfg(target_arch = "aarch64")]
-    let name = "any2webp-codec-aarch64-apple-darwin";
-    #[cfg(target_arch = "x86_64")]
-    let name = "any2webp-codec-x86_64-apple-darwin";
-    let local = Path::new(env!("CARGO_MANIFEST_DIR")).join("binaries").join(name);
-    if local.is_file() {
-        return Ok(local);
+    #[cfg(any(debug_assertions, test))]
+    {
+        #[cfg(target_arch = "aarch64")]
+        let name = "any2webp-codec-aarch64-apple-darwin";
+        #[cfg(target_arch = "x86_64")]
+        let name = "any2webp-codec-x86_64-apple-darwin";
+        let local = Path::new(env!("CARGO_MANIFEST_DIR")).join("binaries").join(name);
+        if local.is_file() {
+            return Ok(local);
+        }
     }
     Err("ui:codecMissing".into())
 }
@@ -653,13 +656,27 @@ fn verify_output(file: &mut fs::File, expected: u64, format: OutputFormat) -> Ap
     Ok(())
 }
 
-fn verify_delivered(path: &Path, file: &mut fs::File, expected: u64, format: OutputFormat) -> AppResult<String> {
-    let revision = metadata_revision(&file.metadata().map_err(|_| "ui:outputRead")?);
-    verify_output(file, expected, format)?;
+fn verify_delivered(path: &Path, mut file: fs::File, expected: u64, format: OutputFormat) -> AppResult<String> {
+    let written = file.metadata().map_err(|_| "ui:outputRead")?;
+    let revision = metadata_revision(&written);
+    verify_output(&mut file, expected, format)?;
     if file_revision(path).as_deref() != Ok(revision.as_str()) {
         return Err("ui:outputChanged".into());
     }
-    Ok(revision)
+    // Some volumes commit the hard-link change time when the writer closes.
+    // Stamp the closed file, while still checking its identity and content metadata.
+    drop(file);
+    let delivered = fs::metadata(path).map_err(|_| "ui:outputChanged")?;
+    if !delivered.is_file()
+        || delivered.dev() != written.dev()
+        || delivered.ino() != written.ino()
+        || delivered.len() != written.len()
+        || delivered.mtime() != written.mtime()
+        || delivered.mtime_nsec() != written.mtime_nsec()
+    {
+        return Err("ui:outputChanged".into());
+    }
+    Ok(metadata_revision(&delivered))
 }
 
 fn export_directory<'a>(destination: Option<&'a str>, source: Option<&'a Path>) -> AppResult<&'a Path> {
@@ -730,8 +747,8 @@ fn export(
         check_revision(source, &source_revision)?;
         (source.to_owned(), source_revision.clone())
     } else {
-        let (output, mut file) = publish(temp, directory, source, &result.source.format, format, result.output.bytes, &cancel)?;
-        let revision = verify_delivered(&output, &mut file, result.output.bytes, format)?;
+        let (output, file) = publish(temp, directory, source, &result.source.format, format, result.output.bytes, &cancel)?;
+        let revision = verify_delivered(&output, file, result.output.bytes, format)?;
         (output, revision)
     };
     let mode = if result.unchanged {
@@ -944,16 +961,15 @@ mod tests {
         let temp = NamedTempFile::new_in(folder.path()).unwrap();
         let bytes = b"RIFF\x04\x00\x00\x00WEBP";
         fs::write(temp.path(), bytes).unwrap();
-        let (output, mut file) = publish(
+        let (output, file) = publish(
             temp, folder.path(), Path::new("source.png"), "PNG", OutputFormat::Webp,
             bytes.len() as u64, &AtomicBool::new(false),
         ).unwrap();
-        assert!(verify_delivered(&output, &mut file, bytes.len() as u64, OutputFormat::Webp).is_ok());
         let replacement = folder.path().join("other.webp");
         fs::write(&replacement, bytes).unwrap();
         fs::rename(replacement, &output).unwrap();
         assert_eq!(
-            verify_delivered(&output, &mut file, bytes.len() as u64, OutputFormat::Webp).unwrap_err(),
+            verify_delivered(&output, file, bytes.len() as u64, OutputFormat::Webp).unwrap_err(),
             "ui:outputChanged",
         );
     }
@@ -1061,6 +1077,9 @@ mod tests {
                 source.to_owned(), Some(destination.into()), 0, OutputFormat::Webp, None, None, Default::default(), Arc::new(AtomicBool::new(false))
             ).unwrap();
             assert!(first.path.ends_with(".webp") && second.path.ends_with("-2.webp"));
+            assert_eq!(file_revision(Path::new(&first.path)).unwrap(), first.output_revision,
+                "the exported revision must match what the preview reopens");
+            assert_eq!(file_revision(Path::new(&second.path)).unwrap(), second.output_revision);
             let body = fs::read(&first.path).unwrap();
             assert_eq!(body, fs::read(&second.path).unwrap());
             assert_eq!(&body[..4], b"RIFF");

@@ -121,7 +121,7 @@ if [[ "$mode" == "--stable" ]]; then
 fi
 codesign --verify --deep --strict "$app"
 
-artifact="$name-$version-arm64$suffix.dmg"
+artifact="$name-$version-Mac-AppleSilicon$suffix.dmg"
 image="$stage/$artifact"
 background="$scratch/background.png"
 /usr/bin/swift Scripts/create-dmg-background.swift "$background" "$name" "$min_version"
