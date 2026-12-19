@@ -5,12 +5,13 @@ func fail(_ message: String) -> Never {
     exit(EXIT_FAILURE)
 }
 
-guard CommandLine.arguments.count == 4 else {
-    fail("Usage: create-dmg-background.swift <output> <app name> <minimum macOS>")
+guard CommandLine.arguments.count == 5 else {
+    fail("Usage: create-dmg-background.swift <output> <app name> <minimum macOS> <chip>")
 }
 let output = URL(fileURLWithPath: CommandLine.arguments[1])
 let appName = CommandLine.arguments[2]
 let minimum = CommandLine.arguments[3]
+let chip = CommandLine.arguments[4]
 let size = NSSize(width: 680, height: 430)
 let bounds = NSRect(origin: .zero, size: size)
 
@@ -40,7 +41,7 @@ NSGraphicsContext.saveGraphicsState()
 NSGraphicsContext.current = context
 NSGradient(starting: top, ending: bottom)?.draw(in: bounds, angle: -90)
 center(appName, at: 342, font: .systemFont(ofSize: 32, weight: .semibold), color: ink)
-center("Apple Silicon · macOS \(minimum)+", at: 320, font: .systemFont(ofSize: 13, weight: .medium), color: secondary)
+center("\(chip) · macOS \(minimum)+", at: 320, font: .systemFont(ofSize: 13, weight: .medium), color: secondary)
 
 // Finder places the centers of both native icons at y=193 measured from the top.
 let centerY = size.height - 193

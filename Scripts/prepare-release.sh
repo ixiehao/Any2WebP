@@ -15,8 +15,8 @@ case "$mode" in
 esac
 arch="$(uname -m)"
 case "$arch" in
-  arm64) chip=AppleSilicon ;;
-  x86_64) chip=Intel ;;
+  arm64) chip=AppleSilicon; chip_label="Apple Silicon" ;;
+  x86_64) chip=Intel; chip_label=Intel ;;
   *) fail "此发布流程需要 Apple Silicon 或 Intel Mac。" ;;
 esac
 
@@ -129,7 +129,7 @@ codesign --verify --deep --strict "$app"
 artifact="$name-$version-Mac-$chip$suffix.dmg"
 image="$stage/$artifact"
 background="$scratch/background.png"
-/usr/bin/swift Scripts/create-dmg-background.swift "$background" "$name" "$min_version"
+/usr/bin/swift Scripts/create-dmg-background.swift "$background" "$name" "$min_version" "$chip_label"
 PYTHONDONTWRITEBYTECODE=1 "$dmg_python" -m dmgbuild -s Scripts/dmg-layout.py \
   -D app="$app" -D background="$background" "$name $version${suffix:+ Preview}" "$image"
 if [[ "$mode" == "--stable" ]]; then
