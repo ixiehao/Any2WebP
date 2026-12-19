@@ -11,8 +11,11 @@ const root = resolve(here, "..");
 const output = resolve(process.argv[2] || join(root, "dist/website"));
 const site = "https://ixiehao.github.io/Any2WebP/";
 const repo = "https://github.com/ixiehao/Any2WebP";
-const asset = "Any2WebP-0.2.33-Mac-AppleSilicon.dmg";
+const asset = "Any2WebP-0.2.34-Mac-AppleSilicon.dmg";
+const intelAsset = "Any2WebP-0.2.34-Mac-Intel.dmg";
+const version = "0.2.34";
 const dmg = repo + "/releases/latest/download/" + asset;
+const intelDmg = repo + "/releases/latest/download/" + intelAsset;
 const windowsVersion = "0.2.31";
 const windowsTag = "v" + windowsVersion + "-preview";
 const windowsExe = repo + "/releases/download/" + windowsTag + "/Any2WebP-" + windowsVersion + "-windows-preview_x64-setup.exe";
@@ -129,6 +132,7 @@ function softwareMetadata(key, t) {
     applicationCategory: "MultimediaApplication",
     operatingSystem: "macOS 13.0+",
     processorRequirements: "Apple Silicon or Intel",
+    softwareVersion: version,
     downloadUrl: dmg,
     screenshot: site + displayImage("workspace", key, workspaceWidths.at(-1)),
     license: repo + "/blob/main/LICENSE",
@@ -140,6 +144,11 @@ function softwareMetadata(key, t) {
 
 function downloadButton(t) {
   return '<a class="button" href="' + dmg + '">' + escape(t.download) + '</a>';
+}
+
+function intelDownloadButton(t, secondary = false) {
+  return '<a class="button' + (secondary ? " button-secondary" : "") + '" href="' + intelDmg + '">' +
+    escape(t.downloadIntel) + '</a>';
 }
 
 function windowsDownload(t, secondary = false) {
@@ -198,8 +207,8 @@ function page(key, t) {
     '  <section class="hero" aria-labelledby="title"><div class="hero-inner container">',
     '    <div class="hero-copy"><h1 id="title">' + escape(t.heroLead) + ' <span>' + escape(t.heroAccent) + '</span></h1>',
     '      <p>' + escape(t.heroDescription) + '</p>',
-    '      <div class="actions">' + cta + windowsDownload(t, true) +
-    '<a class="text-action" href="#online">' + escape(t.online.shortTitle) + '</a></div>',
+    '      <div class="actions">' + cta + intelDownloadButton(t, true) + windowsDownload(t, true) +
+'<a class="text-action" href="#online">' + escape(t.online.shortTitle) + '</a></div>',
     '      <div class="requirements">' + escape(t.requirement) + '</div>',
     '    </div>',
     '    <figure class="hero-image"><img ' + screenshotAttributes("workspace", key, workspaceWidths, 900, workspaceSizes, prefix) +
@@ -221,8 +230,8 @@ function page(key, t) {
     '  <section class="container section" id="guides"><h2>' + escape(t.guidesHeading) + '</h2><div class="guide-links">' + guideCards + '</div></section>',
     '  <section class="container section"><div class="install"><div><h2>' + escape(t.installHeading) + '</h2>',
     '    <p>' + escape(t.installIntro) + '</p><p class="requirements">' + escape(t.previewNote) + '</p></div>',
-    '    <div class="install-actions">' + cta + '<div class="downloads"><a href="' + repo + '/releases/latest">' + escape(t.release) +
-    '</a><a href="' + dmg + '.sha256">' + escape(t.checksum) + '</a></div></div>',
+    '    <div class="install-actions">' + cta + intelDownloadButton(t, true) + '<div class="downloads"><a href="' + repo + '/releases/latest">' + escape(t.release) +
+'</a><a href="' + dmg + '.sha256">' + escape(t.checksumApple) + '</a><a href="' + intelDmg + '.sha256">' + escape(t.checksumIntel) + '</a></div></div>',
     '  </div>',
     '    <article class="install" id="windows-preview"><div><h2>' + escape(t.windows.heading) + '</h2>',
     '      <p>' + escape(t.windows.features) + '</p><p class="requirements">' +

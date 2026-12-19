@@ -39,5 +39,5 @@ dist/.dmg-tools/bin/python3 -m pip install -r Scripts/dmg-requirements.txt
 ## 发布到 GitHub
 
 1. 得到本次公开发布授权后，确认受保护默认分支上的提交、构建来源和 Git tree 一致，在该提交创建 `vX.Y.Z` 标记。标记与已公开产物保留原版本，修复使用新版本。
-2. 在官方仓库创建 Release 草稿，使用该标签，附上 DMG 和对应的 `.dmg.sha256`。从 [CHANGELOG.md](../CHANGELOG.md) 提取英语、简体中文和日语变更说明，写明适用架构（Apple Silicon 或 Intel）、最低 macOS 版本、视频依赖和签名状态。预览包同样从匹配标签的干净源码构建，并保留文件名中的 `-preview`。
+2. 在官方仓库创建 Release 草稿，使用该标签，附上 DMG 和对应的 `.dmg.sha256`。Apple 芯片与 Intel 两种架构的产物放在同一个 Release 中，文件名分别带 `-Mac-AppleSilicon` 和 `-Mac-Intel` 后缀，各自附校验文件。从 [CHANGELOG.md](../CHANGELOG.md) 提取英语、简体中文和日语变更说明，写明适用架构（Apple Silicon 或 Intel）、最低 macOS 版本、视频依赖和签名状态。预览包同样从匹配标签的干净源码构建，并保留文件名中的 `-preview`。
 3. 核对草稿后公开发布。公开版设为 Latest，匿名访问 `releases/latest` 确认跳转到新标签，并用较旧的 Any2WebP 实测「检查更新」。预览版标记为 Pre-release。从公开地址重新下载 DMG 和校验文件，用 `shasum -a 256 -c` 验算并与本地产物比对。同步验证三语官网的 DMG 和校验文件直链。[GitHub Releases 文档](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
