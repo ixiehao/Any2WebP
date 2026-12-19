@@ -11,7 +11,7 @@
 
 ## 本机试用
 
-在 Apple Silicon 或 Intel Mac 上按[构建说明](DEVELOPMENT.md)配置工具链；编解码静态库需与构建机架构和最低系统版本匹配（见开发文档的 `ANY2WEBP_WEBP_PREFIX`、`ANY2WEBP_GIFLIB_PREFIX`）。用 Python 3.11 或更新版本创建项目中的打包环境，脚本会校验 DMG 工具的固定版本。已有匹配环境时，可用 `ANY2WEBP_DMG_PYTHON` 指向它的 Python 解释器。
+在 Apple Silicon 或 Intel Mac 上按[构建说明](DEVELOPMENT.md)配置工具链；编解码静态库需与构建机架构和最低系统版本匹配（见开发文档的 `ANY2WEBP_WEBP_PREFIX`、`ANY2WEBP_GIFLIB_PREFIX`）。Apple Silicon 主机也可按开发文档的交叉构建入口产出 Intel 包。用 Python 3.11 或更新版本创建项目中的打包环境，脚本会校验 DMG 工具的固定版本。已有匹配环境时，可用 `ANY2WEBP_DMG_PYTHON` 指向它的 Python 解释器。
 
 ```sh
 python3 -m venv dist/.dmg-tools

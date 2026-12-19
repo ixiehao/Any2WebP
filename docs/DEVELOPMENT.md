@@ -2,7 +2,7 @@
 
 ## 本机编译
 
-需要 Apple Silicon Mac、macOS 26.0 或更新版本、当前系统对应的 Xcode 命令行工具、Rust 1.100.0、Python 3.9 或更新版本，以及 Homebrew 的编解码依赖。界面测试使用 Node.js 22 或更新版本。本机验证使用 libwebp 1.6.0 和 GIFLIB 6.1.3。构建环境与运行门槛分开记录：应用和处理进程的最低系统版本均取自 Tauri 配置，当前为 macOS 13.0（Ventura）；构建机仍需上列系统。Intel（`x86_64`）构建入口与架构检查已包含在脚本中，需在 Intel Mac 上使用对应架构的 Homebrew 依赖实测。
+需要 Apple Silicon Mac、macOS 26.0 或更新版本、当前系统对应的 Xcode 命令行工具、Rust 1.100.0、Python 3.9 或更新版本，以及 Homebrew 的编解码依赖。界面测试使用 Node.js 22 或更新版本。本机验证使用 libwebp 1.6.0 和 GIFLIB 6.1.3。构建环境与运行门槛分开记录：应用和处理进程的最低系统版本均取自 Tauri 配置，当前为 macOS 13.0（Ventura）；构建机仍需上列系统。Intel（`x86_64`）构建入口与架构检查已包含在脚本中。0.2.34 起在 Apple Silicon 主机上交叉产出 Intel 包：`x86_64-apple-darwin` Rust 目标、按目标系统版本编译的 x86_64 静态库，以及让 `uname`、`clang`、`cargo` 指向 x86_64 的编译包装脚本；安装窗口副标题按包架构标注。交叉包已在 Rosetta 下验证处理进程，仍需在 macOS 13 / Intel 实机做 GUI 启动实测。
 
 最低系统版本的选择依据：
 
