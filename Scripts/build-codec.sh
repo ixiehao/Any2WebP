@@ -9,8 +9,8 @@ case "$arch" in
   *) echo "Unsupported macOS architecture: $arch" >&2; exit 1 ;;
 esac
 
-webp="$(brew --prefix webp)"
-gif="$(brew --prefix giflib)"
+webp="${ANY2WEBP_WEBP_PREFIX:-$(brew --prefix webp)}"
+gif="${ANY2WEBP_GIFLIB_PREFIX:-$(brew --prefix giflib)}"
 min_version="$(plutil -extract bundle.macOS.minimumSystemVersion raw -o - src-tauri/tauri.conf.json)"
 mkdir -p src-tauri/binaries
 clang -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -mmacosx-version-min="$min_version" \

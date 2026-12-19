@@ -32,7 +32,7 @@
     "externalBin": ["binaries/any2webp-codec"],
     "resources": ["../docs/THIRD-PARTY-NOTICES.txt"],
     "macOS": {
-      "minimumSystemVersion": "26.0"
+      "minimumSystemVersion": "13.0"
     }
   }
 }

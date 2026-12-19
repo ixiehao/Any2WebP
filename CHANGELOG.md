@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- English. Lower the app and codec minimum macOS version to 13.0 Ventura, and package the release script for the host architecture (`arm64` or `x86_64`).
+- 简体中文。应用和处理进程的最低 macOS 版本降至 13.0 Ventura，发布脚本按构建机架构（`arm64` 或 `x86_64`）打包。
+- 日本語。アプリとコーデックの最低 macOS バージョンを 13.0 Ventura に下げ、リリーススクリプトがビルドマシンのアーキテクチャ（`arm64` または `x86_64`）でパッケージします。
+
 ## 0.2.31
 
 - English. Fix a macOS issue that blocked comparison when an external drive updated the output file’s timestamp after the file closed. Replaced or edited outputs still show a warning.
