@@ -53,6 +53,7 @@ const expectedUrls = languages.flatMap(([, route]) => pages.map(page => site + r
 const titles = new Set();
 const descriptions = new Set();
 const windowsDownloads = new Set();
+const intelDownloads = new Set();
 const workspaceSize = { width: 1440, height: 900 };
 
 const wasm = await readFile(resolve(output, "online-converter.wasm"));
@@ -161,10 +162,20 @@ for (const [lang, route] of languages) {
       assert.equal(data.offers.price, "0");
       assert.ok(hero.includes('<a class="button" href="' + data.downloadUrl + '"'));
       assert.ok(online.includes('href="' + data.downloadUrl + '"'));
+      const intelAsset = hero.match(/href="(https:\/\/github\.com\/ixiehao\/Any2WebP\/releases\/latest\/download\/Any2WebP-([0-9]+\.[0-9]+\.[0-9]+)-Mac-Intel\.dmg)"/);
+      assert.ok(intelAsset, url + " links to the Intel installer");
+      const [, intelDmg, intelVersion] = intelAsset;
+      intelDownloads.add(intelDmg);
+      const macDetails = html.match(/<div class="install"><div>[\s\S]*?<\/div><\/div>/)?.[0];
+      assert.ok(macDetails?.includes('href="' + intelDmg + '"'));
+      assert.ok(macDetails.includes('href="' + intelDmg + '.sha256"'));
+      assert.ok(macDetails.includes('href="' + data.downloadUrl + '.sha256"'));
+      assert.equal(intelVersion, data.softwareVersion);
       const hrefs = [...html.matchAll(/<h3><a href="([^"]+)"/g)].map(match => new URL(match[1], url).href);
       for (const guide of pages.slice(1)) assert.ok(hrefs.includes(url + guide));
     }
   }
 }
 assert.equal(windowsDownloads.size, 1, "all languages link to the same Windows installer");
+assert.equal(intelDownloads.size, 1, "all languages link to the same Intel installer");
 console.log("Verified " + expectedUrls.length + " indexable pages, reciprocal language links, and Mac and Windows download links.");

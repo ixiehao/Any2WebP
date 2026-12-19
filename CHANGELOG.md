@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.34
 
-- English. Add Intel (`x86_64`) packages alongside Apple Silicon, label the installer background for the package architecture, and document both architectures on the website and in the READMEs.
-- 简体中文。新增 Intel（`x86_64`）安装包，与 Apple 芯片版并行；安装窗口背景按包架构标注，并在官网和 README 中说明同时支持两种架构。
-- 日本語。Apple シリコン版と並行して Intel（`x86_64`）版のパッケージを追加し、インストーラーの背景にパッケージのアーキテクチャを表示して、ウェブサイトと README で両アーキテクチャへの対応を明記しました。
+- English. Publish Apple Silicon and Intel (`x86_64`) installers for the Mac app, label the installer background for the package architecture, and document both architectures on the website and in the READMEs.
+- 简体中文。为 Mac 应用同时发布 Apple 芯片与 Intel（`x86_64`）安装包，安装窗口背景按包架构标注，并在官网和 README 中说明同时支持两种架构。
+- 日本語。Mac アプリ向けに Apple シリコン版と Intel（`x86_64`）版のパッケージを公開し、インストーラーの背景にパッケージのアーキテクチャを表示して、ウェブサイトと README で両アーキテクチャへの対応を明記しました。
 
 ## 0.2.33
 
