@@ -2,7 +2,14 @@
 
 ## 本机编译
 
-需要 Apple Silicon Mac、macOS 26.0 或更新版本、当前系统对应的 Xcode 命令行工具、Rust 1.100.0、Python 3.9 或更新版本，以及 Homebrew 的编解码依赖。界面测试使用 Node.js 22 或更新版本。本机验证使用 libwebp 1.6.0 和 GIFLIB 6.1.3。应用和处理进程的最低系统版本均取自 Tauri 配置。
+需要 Apple Silicon Mac、macOS 26.0 或更新版本、当前系统对应的 Xcode 命令行工具、Rust 1.100.0、Python 3.9 或更新版本，以及 Homebrew 的编解码依赖。界面测试使用 Node.js 22 或更新版本。本机验证使用 libwebp 1.6.0 和 GIFLIB 6.1.3。构建环境与运行门槛分开记录：应用和处理进程的最低系统版本均取自 Tauri 配置，当前为 macOS 13.0（Ventura）；构建机仍需上列系统。Intel（`x86_64`）构建入口与架构检查已包含在脚本中，需在 Intel Mac 上使用对应架构的 Homebrew 依赖实测。
+
+最低系统版本的选择依据：
+
+- Tauri 2 要求 macOS 10.15 及以上，Rust 的 `aarch64-apple-darwin` 标准库要求 macOS 11.0，本项目其余原生调用只使用更早的系统 API。
+- 界面使用 `@container`、`:has()`、`dvh`、`<dialog>`、`.at()` 和 `Object.hasOwn()`，系统 WebKit 至少需要 Safari 16（macOS 13）。
+- ImageIO 的 AVIF 解码从 macOS 13 开始提供；更早系统只能使用既有格式。HEIC/HEIF、JPEG XL 等系统解码能力随系统版本而定，需在对应版本核对。
+- Homebrew 的 `libwebp.a`、`libgif.a` 按安装时的系统版本编译（本机为 26.0）。链接到更低的最低系统时 `ld` 会逐个目标文件给出 `was built for newer 'macOS' version ... than being linked` 类警告，这样产出的静态库不保证在旧系统可用。发布较低门槛的包前，需按相同版本源码以 `-mmacosx-version-min` 指向目标版本编译静态库，并用 `ANY2WEBP_WEBP_PREFIX`、`ANY2WEBP_GIFLIB_PREFIX` 指向它们的安装前缀；`Scripts/build-codec.sh` 默认仍使用 Homebrew。
 
 ```sh
 brew install webp giflib ffmpeg

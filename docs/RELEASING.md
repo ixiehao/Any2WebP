@@ -11,7 +11,7 @@
 
 ## 本机试用
 
-在 Apple Silicon Mac 上按[构建说明](DEVELOPMENT.md)配置工具链。用 Python 3.11 或更新版本创建项目中的打包环境，脚本会校验 DMG 工具的固定版本。已有匹配环境时，可用 `ANY2WEBP_DMG_PYTHON` 指向它的 Python 解释器。
+在 Apple Silicon 或 Intel Mac 上按[构建说明](DEVELOPMENT.md)配置工具链；编解码静态库需与构建机架构和最低系统版本匹配（见开发文档的 `ANY2WEBP_WEBP_PREFIX`、`ANY2WEBP_GIFLIB_PREFIX`）。用 Python 3.11 或更新版本创建项目中的打包环境，脚本会校验 DMG 工具的固定版本。已有匹配环境时，可用 `ANY2WEBP_DMG_PYTHON` 指向它的 Python 解释器。
 
 ```sh
 python3 -m venv dist/.dmg-tools
@@ -19,7 +19,7 @@ dist/.dmg-tools/bin/python3 -m pip install -r Scripts/dmg-requirements.txt
 ./Scripts/prepare-release.sh --preview
 ```
 
-脚本生成 `dist/releases/vX.Y.Z-arm64-preview/Any2WebP-X.Y.Z-Mac-AppleSilicon-preview.dmg` 和同名 `.sha256` 文件。试用包使用 ad-hoc 签名。打开 DMG 后，Finder 安装窗口显示应用图标、应用程序入口和三语拖拽说明。打包后会挂载最终镜像并检查窗口设置、位置、背景引用、`Applications` 链接和签名。视频组件可在应用中通过「帮助 → 检查依赖…」检查和安装。
+脚本生成 `dist/releases/vX.Y.Z-<arch>-preview/Any2WebP-X.Y.Z-Mac-AppleSilicon-preview.dmg`（Intel 为 `Mac-Intel`）和同名 `.sha256` 文件，`<arch>` 为 `arm64` 或 `x86_64`。试用包使用 ad-hoc 签名。打开 DMG 后，Finder 安装窗口显示应用图标、应用程序入口和三语拖拽说明。打包后会挂载最终镜像并检查窗口设置、位置、背景引用、`Applications` 链接和签名。视频组件可在应用中通过「帮助 → 检查依赖…」检查和安装。
 
 ## 准备公开版
 
@@ -34,10 +34,10 @@ dist/.dmg-tools/bin/python3 -m pip install -r Scripts/dmg-requirements.txt
      ./Scripts/prepare-release.sh --stable
    ```
 
-3. 核对 `dist/releases/vX.Y.Z-arm64/` 中的 DMG、SHA-256 和构建来源。脚本验证包内签名、镜像、标识、版本、arm64 架构、最低 macOS 版本和许可文件，公证流程另外验证票据和 Gatekeeper。用镜像中拖出的副本实测启动，导入 [测试动图](../engine/samples/planet.gif) 验证 WebP 和 GIF 导出与成品解码，并核对菜单及顶栏在三种语言下的状态。
+3. 核对 `dist/releases/vX.Y.Z-<arch>/` 中的 DMG、SHA-256 和构建来源。脚本验证包内签名、镜像、标识、版本、预期架构（`arm64` 对应 Apple Silicon，`x86_64` 对应 Intel）、最低 macOS 版本和许可文件，公证流程另外验证票据和 Gatekeeper。用镜像中拖出的副本实测启动，导入 [测试动图](../engine/samples/planet.gif) 验证 WebP 和 GIF 导出与成品解码，并核对菜单及顶栏在三种语言下的状态。首次以某个最低系统版本发布或降低最低系统版本时，在对应 macOS 版本的实机或虚拟机重复启动与一次转换，不只依赖构建机。
 
 ## 发布到 GitHub
 
 1. 得到本次公开发布授权后，确认受保护默认分支上的提交、构建来源和 Git tree 一致，在该提交创建 `vX.Y.Z` 标记。标记与已公开产物保留原版本，修复使用新版本。
-2. 在官方仓库创建 Release 草稿，使用该标签，附上 DMG 和对应的 `.dmg.sha256`。从 [CHANGELOG.md](../CHANGELOG.md) 提取英语、简体中文和日语变更说明，写明 Apple Silicon、最低 macOS 26.0、视频依赖和签名状态。预览包同样从匹配标签的干净源码构建，并保留文件名中的 `-preview`。
+2. 在官方仓库创建 Release 草稿，使用该标签，附上 DMG 和对应的 `.dmg.sha256`。从 [CHANGELOG.md](../CHANGELOG.md) 提取英语、简体中文和日语变更说明，写明适用架构（Apple Silicon 或 Intel）、最低 macOS 版本、视频依赖和签名状态。预览包同样从匹配标签的干净源码构建，并保留文件名中的 `-preview`。
 3. 核对草稿后公开发布。公开版设为 Latest，匿名访问 `releases/latest` 确认跳转到新标签，并用较旧的 Any2WebP 实测「检查更新」。预览版标记为 Pre-release。从公开地址重新下载 DMG 和校验文件，用 `shasum -a 256 -c` 验算并与本地产物比对。同步验证三语官网的 DMG 和校验文件直链。[GitHub Releases 文档](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)

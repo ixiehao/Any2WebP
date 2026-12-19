@@ -13,7 +13,12 @@ case "$mode" in
   --preview|--release-ad-hoc|--stable) ;;
   *) fail "$usage" ;;
 esac
-[[ "$(uname -m)" == "arm64" ]] || fail "此发布流程需要 Apple Silicon Mac。"
+arch="$(uname -m)"
+case "$arch" in
+  arm64) chip=AppleSilicon ;;
+  x86_64) chip=Intel ;;
+  *) fail "此发布流程需要 Apple Silicon 或 Intel Mac。" ;;
+esac
 
 config=src-tauri/tauri.conf.json
 name="$(plutil -extract productName raw -o - "$config")"
@@ -55,7 +60,7 @@ releases="${ANY2WEBP_RELEASES_DIR:-$project/dist/releases}"
 [[ "$releases" == /* ]] || releases="$caller/$releases"
 mkdir -p "$releases"
 releases="$(cd "$releases" && pwd -P)"
-output="$releases/$tag-arm64$suffix"
+output="$releases/$tag-$arch$suffix"
 [[ ! -e "$output" && ! -L "$output" ]] || fail "发布产物已存在：$output"
 
 matches_dmg_tools() {
@@ -121,7 +126,7 @@ if [[ "$mode" == "--stable" ]]; then
 fi
 codesign --verify --deep --strict "$app"
 
-artifact="$name-$version-Mac-AppleSilicon$suffix.dmg"
+artifact="$name-$version-Mac-$chip$suffix.dmg"
 image="$stage/$artifact"
 background="$scratch/background.png"
 /usr/bin/swift Scripts/create-dmg-background.swift "$background" "$name" "$min_version"
@@ -155,7 +160,7 @@ for notice in LICENSE THIRD-PARTY-NOTICES.txt libwebp-PATENTS.txt RUST-NOTICES.t
 done
 for executable in any2webp any2webp-codec; do
   binary="$bundle/MacOS/$executable"
-  [[ "$(lipo -archs "$binary")" == "arm64" ]] || fail "$executable 架构不是 arm64。"
+  [[ "$(lipo -archs "$binary")" == "$arch" ]] || fail "$executable 架构不是 $arch。"
   xcrun vtool -show-build "$binary" | awk -v min="$min_version" '
     $1 == "platform" && $2 == "MACOS" { macos = 1 }
     $1 == "minos" && $2 == min { deployment = 1 }
@@ -166,8 +171,8 @@ mounted=false
 
 (cd "$stage" && shasum -a 256 "$artifact" > "$artifact.sha256" && shasum -a 256 -c "$artifact.sha256")
 if [[ "$mode" != "--preview" ]]; then
-  printf 'repository=https://github.com/%s\ntag=%s\ncommit=%s\ntree=%s\narchitecture=arm64\nminimum_macos=%s\nsigning=%s\nnotarization=%s\n' \
-    "$repo" "$tag" "$revision" "$source_tree" "$min_version" "$signing" "$notarization" > "$stage/$artifact.source.txt"
+  printf 'repository=https://github.com/%s\ntag=%s\ncommit=%s\ntree=%s\narchitecture=%s\nminimum_macos=%s\nsigning=%s\nnotarization=%s\n' \
+    "$repo" "$tag" "$revision" "$source_tree" "$arch" "$min_version" "$signing" "$notarization" > "$stage/$artifact.source.txt"
 fi
 # Darwin's exclusive rename also refuses to move the staging directory inside
 # an output directory that was created by a concurrent build.

@@ -127,7 +127,7 @@ function softwareMetadata(key, t) {
     inLanguage: t.lang,
     description: t.heroDescription,
     applicationCategory: "MultimediaApplication",
-    operatingSystem: "macOS 26.0+",
+    operatingSystem: "macOS 13.0+",
     processorRequirements: "Apple Silicon",
     downloadUrl: dmg,
     screenshot: site + displayImage("workspace", key, workspaceWidths.at(-1)),
