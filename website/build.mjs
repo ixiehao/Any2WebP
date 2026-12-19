@@ -128,7 +128,7 @@ function softwareMetadata(key, t) {
     description: t.heroDescription,
     applicationCategory: "MultimediaApplication",
     operatingSystem: "macOS 13.0+",
-    processorRequirements: "Apple Silicon",
+    processorRequirements: "Apple Silicon or Intel",
     downloadUrl: dmg,
     screenshot: site + displayImage("workspace", key, workspaceWidths.at(-1)),
     license: repo + "/blob/main/LICENSE",
