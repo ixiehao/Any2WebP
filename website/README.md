@@ -10,7 +10,7 @@ node website/verify.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/website
 ```
 
-`content.mjs` 保存三语文案，构建脚本复用项目截图、图标、测试动图和许可文件。Mac 正式版按钮通过 GitHub `releases/latest/download/` 直接获取附件，三个语言的 `download/` 路径指向 Apple 芯片版 DMG。Intel 版 DMG 在首屏和安装区提供独立按钮，两种架构各自带 SHA-256 链接。Windows x64 预览版按钮直连对应的预发布附件，安装说明和 SHA-256 链接放在首页的 `#windows-preview`。更新版本时修改 `build.mjs` 中的版本号和相应附件名并验证下载和 SHA-256。
+`content.mjs` 保存三语文案，构建脚本复用项目截图、图标、测试动图和许可文件。Mac 正式版按钮通过 GitHub `releases/latest/download/` 直接获取附件，三个语言的 `download/` 路径指向 Apple 芯片版 DMG。Intel 版 DMG 在首屏和安装区提供独立按钮，两种架构各自带 SHA-256 链接。Windows x64 预览版按钮直连对应的预发布附件，安装说明和 SHA-256 链接放在首页的 `#windows-preview`。更新版本时修改 `build.mjs` 中对应平台的版本号，并验证下载和 SHA-256。
 
 ## 搜索入口
 

@@ -40,7 +40,7 @@ export const locales = {
     screenshotCaption: "The comparison below uses the GIF and lossless WebP shown here.",
     featureHeading: "What you can do in the Mac app",
     cards: [
-      ["arrows-exchange", "Batch convert and compress WebP", "Convert JPG, PNG, or GIF in batches. To shrink an existing WebP or GIF, set a target in KB per file."],
+      ["arrows-exchange", "Batch convert and compress WebP", "Batch convert JPG, PNG, and GIF. Set a target in KB per file. When exporting long animations to WebP, the app stops encoding candidates that cannot shrink the result."],
       ["image", "Combine images", "Turn a sequence of JPG or PNG images into an animation. Drag thumbnails to change the frame order."],
       ["movie", "Turn video into WebP or GIF", "Trim a clip from MP4, MOV, or WebM, then set the frame rate and output dimensions."],
       ["photo-edit", "Edit animation frames", "Reorder, delete, insert, or replace frames. Adjust the timing for one frame or the whole animation."],
@@ -124,7 +124,7 @@ export const locales = {
     screenshotCaption: "下方对比使用截图中的 GIF 原图和无损 WebP 成品。",
     featureHeading: "Mac 版完整功能",
     cards: [
-      ["arrows-exchange", "批量转换与 WebP 压缩", "批量转换 JPG、PNG、GIF，也可按每个文件的目标 KB 压缩已有的 WebP 或 GIF。"],
+      ["arrows-exchange", "批量转换与 WebP 压缩", "批量转换 JPG、PNG、GIF，每个文件都可指定目标体积。长动图转 WebP 时，提前停止无法进一步缩小成品的编码尝试。"],
       ["image", "多图合成动图", "把多张 JPG、PNG 等图片合成动图，拖动缩略图即可调整播放顺序。"],
       ["movie", "视频转 GIF 或 WebP", "从 MP4、MOV 或 WebM 中选一段，设置帧率和长边尺寸后导出。"],
       ["photo-edit", "编辑动图帧", "重排、删除、插入和替换帧，也能调整单帧停留时间或统一帧率。"],
@@ -208,7 +208,7 @@ export const locales = {
     screenshotCaption: "下の比較には、画面にある GIF と可逆 WebP を使っています。",
     featureHeading: "Mac 版でできること",
     cards: [
-      ["arrows-exchange", "一括変換と WebP 圧縮", "JPG・PNG・GIF を一括変換。既存の WebP や GIF はファイルごとに目標サイズを KB で指定して圧縮できます。"],
+      ["arrows-exchange", "一括変換と WebP 圧縮", "JPG・PNG・GIF を一括変換し、ファイルごとに目標サイズを指定できます。長いアニメーションを WebP に書き出す際は、サイズをさらに縮められない試行を打ち切ります。"],
       ["image", "複数の画像を合成", "JPG や PNG をアニメーションに。サムネイルをドラッグして順番を変えられます。"],
       ["movie", "動画を GIF・WebP に変換", "MP4、MOV、WebM から一部を切り出し、フレームレートと長辺を設定して書き出せます。"],
       ["photo-edit", "フレームを編集", "並べ替え、削除、挿入、差し替えに対応。フレームごとの表示時間も調整できます。"],

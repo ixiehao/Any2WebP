@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.35
+
+- English. Speed up target-size WebP exports of long animations by stopping candidates that cannot improve the result.
+- 简体中文。长动图按目标体积导出 WebP 时，提前停止无法得到更小成品的编码尝试，缩短等待时间。
+- 日本語。長いアニメーションを目標サイズの WebP に書き出す際、サイズをさらに縮められない試行を打ち切り、待ち時間を短縮しました。
+
 ## 0.2.34
 
 - English. Publish Apple Silicon and Intel (`x86_64`) installers for the Mac app, label the installer background for the package architecture, and document both architectures on the website and in the READMEs.
