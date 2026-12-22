@@ -848,7 +848,29 @@ static unsigned webp_plays(unsigned source_plays) {
     return source_plays > UINT16_MAX ? UINT16_MAX : source_plays;
 }
 
-static WebPData encode(WebPData source, const Animation *a, const Region *regions, int quality) {
+static size_t webp_frame_payload(WebPData frame) {
+    size_t payload = 0;
+    for (size_t offset = 12; offset + 8 <= frame.size; ) {
+        const uint8_t *chunk = frame.bytes + offset;
+        size_t length = read_le32(chunk + 4);
+        size_t size = 8 + length + (length & 1);
+        if (size > frame.size - offset) break;
+        if (!memcmp(chunk, "VP8 ", 4) || !memcmp(chunk, "VP8L", 4) || !memcmp(chunk, "ALPH", 4)) {
+            payload += size;
+        }
+        offset += size;
+    }
+    return payload;
+}
+
+static WebPData encode(WebPData source, const Animation *a, const Region *regions, int quality,
+                       size_t size_to_beat) {
+    if (!a->animated || a->count == 1) size_to_beat = 0;
+    // RIFF, VP8X and ANIM, then an ANMF header and at least one image chunk
+    // header per frame. Optional metadata can only increase the actual size.
+    size_t size_floor = 44 + 32u * a->count;
+    if (size_to_beat && size_floor >= size_to_beat) return (WebPData){0};
+
     WebPConfig config;
     if (!WebPConfigInit(&config)) fail("ui:encodeWebp");
     config.lossless = quality < 0;
@@ -878,7 +900,14 @@ static WebPData encode(WebPData source, const Animation *a, const Region *region
             rect = (Region){0, 0, a->width, a->height};
         }
         WebPData frame = encode_region(a, i, rect, &config);
-        if (frame.size > payload_limit - encoded_bytes) {
+        if (size_to_beat) {
+            // Count only chunks that the animation mux retains. The image
+            // chunk header for this frame is already in the lower bound.
+            size_t payload = webp_frame_payload(frame);
+            if (payload >= 8) size_floor += payload - 8;
+        }
+        if (frame.size > payload_limit - encoded_bytes ||
+            (size_to_beat && size_floor >= size_to_beat)) {
             WebPDataClear(&frame);
             WebPMuxDelete(mux);
             return (WebPData){0};
@@ -918,13 +947,13 @@ static void save_result(const char *path, WebPData result, const char *error) {
 static void convert_webp(WebPData source, const Animation *a, const char *path, uint64_t target, bool adjusted) {
     Region regions[MAX_FRAMES];
     for (unsigned i = 0; i < a->count; i++) regions[i] = changed_region(a, i);
-    WebPData result = encode(source, a, regions, -1);
+    WebPData result = encode(source, a, regions, -1, 0);
     int quality = -1;
     bool single_animation = a->animated && a->count == 1;
     if (target && (!result.bytes || result.size > target) && (!a->webp || adjusted || source.size > target)) {
         const int levels[] = {85, 70, 55, 40, 25, 10, 0};
         for (unsigned i = 0; i < sizeof(levels) / sizeof(levels[0]); i++) {
-            WebPData candidate = encode(source, a, regions, levels[i]);
+            WebPData candidate = encode(source, a, regions, levels[i], result.size);
             if (candidate.bytes && (!result.bytes || candidate.size < result.size)) {
                 WebPDataClear(&result);
                 result = candidate;

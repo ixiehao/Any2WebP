@@ -16,7 +16,7 @@ English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 2. Select WebP or GIF. WebP defaults to lossless compression. For either format, you can set a target file size.
 3. Choose **Export**. Compare frames on a shared timeline and check the actual output size, frame delays, play count, and transparency.
 
-Conversion runs locally, and WebP encoding uses the bundled libwebp. Large animations and target-size exports may take longer because they process more frames or try multiple encodes.
+Conversion runs locally with bundled libwebp. When compressing a long animation to a target size, Any2WebP stops encoding candidates that can no longer improve the result.
 
 ## Create and edit animations
 

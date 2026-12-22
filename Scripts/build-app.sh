@@ -62,7 +62,9 @@ case "$(uname -m)" in
   x86_64) triple=x86_64-apple-darwin ;;
 esac
 install -m 755 "src-tauri/binaries/any2webp-codec-$triple" "$bundle/MacOS/any2webp-codec"
-python3 Scripts/check-build-paths.py "$bundle/MacOS/any2webp" "$project" "$cargo_home"
+# Remove local debug-map paths if the compiler could not strip them.
+xcrun strip -S "$bundle/MacOS/any2webp"
+python3 Scripts/check-build-paths.py "$bundle/MacOS/any2webp" "$project" "$cargo_home" "$HOME"
 cp src-tauri/icons/icon.icns "$bundle/Resources/AppIcon.icns"
 cp LICENSE docs/THIRD-PARTY-NOTICES.txt docs/licenses/libwebp-PATENTS.txt "$bundle/Resources/"
 python3 Scripts/collect-rust-notices.py "$triple" "$bundle/Resources/RUST-NOTICES.txt"

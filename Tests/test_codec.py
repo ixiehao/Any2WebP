@@ -364,6 +364,15 @@ class CodecTests(unittest.TestCase):
         self.assertEqual(stats["output"]["bytes"], result.stat().st_size)
         self.assertEqual(riff_metadata(result)[0], 3)
 
+    def test_webp_target_keeps_lossless_animation_when_lossy_passes_are_larger(self):
+        source = ROOT / "engine" / "samples" / "planet.gif"
+        lossless = self.path / "lossless.webp"
+        self.convert(source, lossless)
+        result = self.path / "target.webp"
+        stats = self.convert(source, result, 1)
+        self.assertEqual(stats["quality"], -1)
+        self.assertEqual(result.read_bytes(), lossless.read_bytes())
+
     def test_same_format_keeps_smaller_original(self):
         png_path = self.path / "flat.png"
         png(png_path, 8, 8, RED * 64)
