@@ -62,6 +62,15 @@ assert.match(await read("ONLINE-CONVERTER-NOTICES.txt"), /image-webp/);
 
 const sitemap = await read("sitemap.xml");
 assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).sort(), expectedUrls.sort());
+const lastmods = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(match => match[1]);
+assert.equal(lastmods.length, expectedUrls.length);
+for (const date of lastmods) assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
+assert.equal(new Set(lastmods).size, 1, "sitemap lastmod must come from one verifiable build date");
+assert.match(await read("robots.txt"), /Sitemap: https:\/\/ixiehao\.github\.io\/Any2WebP\/sitemap\.xml/);
+const llms = await read("llms.txt");
+assert.ok(llms.startsWith("# Any2WebP\n"));
+for (const [, route] of languages) assert.ok(llms.includes(site + route));
+assert.ok(llms.includes("https://github.com/ixiehao/Any2WebP/releases/latest"));
 
 await losslessWebp("assets/display/hummingbird-poster.webp", 320, 224);
 await losslessWebp("assets/display/hummingbird-frames.webp", 2560, 1792);
@@ -97,6 +106,12 @@ for (const [lang, route] of languages) {
     const imageAlt = html.match(/<meta property="og:image:alt" content="([^"]+)">/)?.[1];
     assert.ok(imageAlt && html.includes('<meta name="twitter:image:alt" content="' + imageAlt + '">'));
     assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+    assert.match(html, /<meta name="theme-color" content="#1d54d2">/);
+    const ogTitle = html.match(/<meta property="og:title" content="([^"]+)">/)?.[1];
+    const ogDescription = html.match(/<meta property="og:description" content="([^"]+)">/)?.[1];
+    assert.ok(ogTitle && ogDescription);
+    assert.ok(html.includes('<meta name="twitter:title" content="' + ogTitle + '">'));
+    assert.ok(html.includes('<meta name="twitter:description" content="' + ogDescription + '">'));
     assert.doesNotMatch(html, /<meta name="robots" content="noindex">/);
     assert.equal([...html.matchAll(/<h1[ >]/g)].length, 1);
     assert.ok(html.includes('<link rel="alternate" hreflang="x-default" href="' + site + page + '">'));
@@ -111,7 +126,17 @@ for (const [lang, route] of languages) {
       assert.equal([...html.matchAll(/<ol>[\s\S]*?<\/ol>/g)].length, 1);
       assert.ok(html.includes('href="../#formats"'));
       assert.ok(html.includes('href="../' + guides[page] + '"'));
-      assert.doesNotMatch(html, /<script\b/);
+      assert.doesNotMatch(html, /<script(?![^>]*type="application\/ld\+json")\b/);
+      const guideSchemas = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)]
+        .map(match => JSON.parse(match[1]));
+      assert.equal(guideSchemas.length, 2);
+      assert.equal(guideSchemas[0]["@type"], "BreadcrumbList");
+      assert.equal(guideSchemas[0].itemListElement.at(-1).item, url);
+      assert.equal(guideSchemas[1]["@type"], "HowTo");
+      assert.equal(guideSchemas[1].inLanguage, lang);
+      const visibleSteps = [...html.match(/<ol>([\s\S]*?)<\/ol>/)[1].matchAll(/<li>([^<]+)<\/li>/g)]
+        .map(match => match[1]);
+      assert.deepEqual(guideSchemas[1].step.map(step => step.text), visibleSteps);
       const shots = guideScreens[page.slice(0, -1)];
       const images = [...html.matchAll(/<figure class="guide-shot"><a href="([^"]+)">(<img [^>]+>)<\/a><figcaption>([^<]+)<\/figcaption><\/figure>/g)];
       assert.equal(images.length, shots.length);
@@ -154,12 +179,21 @@ for (const [lang, route] of languages) {
       assert.match(online ?? "", /<p id="online-scope">[^<]+<\/p>/);
       assert.match(online, /aria-describedby="online-scope online-help"/);
       assert.match(html, /<script type="module" src="[^"]*online\.js\?v=1">/);
-      const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+      const schemas = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)]
+        .map(match => JSON.parse(match[1]));
+      assert.equal(schemas.length, 2);
+      assert.equal(schemas[1]["@type"], "WebSite");
+      assert.equal(schemas[1].url, url);
+      assert.equal(schemas[1].publisher.name, "ixiehao");
+      const data = schemas[0];
       assert.equal(data["@type"], "SoftwareApplication");
       assert.equal(data.url, url);
       assert.equal(data.inLanguage, lang);
       assert.equal(data.screenshot, new URL(attrs.src, url).href);
       assert.equal(data.offers.price, "0");
+      assert.equal(data.isAccessibleForFree, true);
+      assert.deepEqual(data.sameAs, ["https://github.com/ixiehao/Any2WebP"]);
+      assert.equal(data.author.name, "ixiehao");
       assert.ok(hero.includes('<a class="button" href="' + data.downloadUrl + '"'));
       assert.ok(online.includes('href="' + data.downloadUrl + '"'));
       const intelAsset = hero.match(/href="(https:\/\/github\.com\/ixiehao\/Any2WebP\/releases\/latest\/download\/Any2WebP-([0-9]+\.[0-9]+\.[0-9]+)-Mac-Intel\.dmg)"/);

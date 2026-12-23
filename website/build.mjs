@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { copyFile, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,6 +35,14 @@ const poster = "assets/display/hummingbird-poster.webp";
 const playbackFrames = "assets/display/hummingbird-frames.webp";
 const shareImage = key => "assets/social/any2webp-" + key + ".png";
 const shareSize = { width: 1200, height: 630 };
+const author = { "@type": "Person", name: "ixiehao", url: "https://github.com/ixiehao" };
+const lastmod = (() => {
+  try {
+    return execFileSync("git", ["log", "-1", "--format=%cs"], { cwd: root, encoding: "utf8" }).trim();
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+})();
 
 function screenshotAttributes(name, key, widths, height, sizes, prefix) {
   const width = widths.at(-1);
@@ -64,6 +73,7 @@ function head(t, prefix, canonical, extra = "") {
     "<head>",
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+    '  <meta name="theme-color" content="#1d54d2">',
     "  <title>" + escape(t.title) + "</title>",
     '  <meta name="description" content="' + escape(t.description) + '">',
     '  <link rel="canonical" href="' + canonical + '">',
@@ -115,14 +125,19 @@ function publicHead(key, t, copy, leaf = "", structuredData = "") {
     '  <meta property="og:image:height" content="' + shareSize.height + '">',
     '  <meta property="og:image:alt" content="' + escape(t.shareAlt) + '">',
     '  <meta name="twitter:card" content="summary_large_image">',
+    '  <meta name="twitter:title" content="' + escape(copy.title) + '">',
+    '  <meta name="twitter:description" content="' + escape(copy.description) + '">',
     '  <meta name="twitter:image" content="' + image + '">',
     '  <meta name="twitter:image:alt" content="' + escape(t.shareAlt) + '">',
     structuredData,
   ].filter(Boolean).join("\n"));
 }
 
+const jsonLd = data => '  <script type="application/ld+json">' +
+  JSON.stringify(data).replaceAll("<", "\\u003c") + '</script>';
+
 function softwareMetadata(key, t) {
-  const data = {
+  return jsonLd({
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: "Any2WebP",
@@ -133,13 +148,51 @@ function softwareMetadata(key, t) {
     operatingSystem: "macOS 13.0+",
     processorRequirements: "Apple Silicon or Intel",
     softwareVersion: version,
+    isAccessibleForFree: true,
+    sameAs: [repo],
+    author,
     downloadUrl: dmg,
     screenshot: site + displayImage("workspace", key, workspaceWidths.at(-1)),
     license: repo + "/blob/main/LICENSE",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD", url: dmg },
     featureList: t.cards.map(([, title]) => title),
-  };
-  return '  <script type="application/ld+json">' + JSON.stringify(data).replaceAll("<", "\\u003c") + '</script>';
+  });
+}
+
+function siteMetadata(t) {
+  return jsonLd({
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Any2WebP",
+    url: pageUrl(t),
+    inLanguage: t.lang,
+    publisher: author,
+  });
+}
+
+function guideMetadata(t, slug, guide) {
+  const url = pageUrl(t, slug + "/");
+  const breadcrumb = jsonLd({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Any2WebP", item: pageUrl(t) },
+      { "@type": "ListItem", position: 2, name: guide.title, item: url },
+    ],
+  });
+  const howTo = jsonLd({
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: guide.title,
+    description: guide.description,
+    inLanguage: t.lang,
+    step: guide.steps.map((text, index) => ({
+      "@type": "HowToStep",
+      position: index + 1,
+      text,
+    })),
+  });
+  return [breadcrumb, howTo].join("\n");
 }
 
 function downloadButton(t) {
@@ -199,7 +252,7 @@ function page(key, t) {
     '<article class="feature"><h3><a href="' + slug + '/">' + escape(guide[key].title) +
     '</a></h3><p>' + escape(guide[key].description) + '</p></article>').join("\n");
 
-  return publicHead(key, t, t, "", softwareMetadata(key, t)) + "\n" + [
+  return publicHead(key, t, t, "", [softwareMetadata(key, t), siteMetadata(t)].join("\n")) + "\n" + [
     "<body>",
     '<a class="skip" href="#main">' + escape(t.skip) + '</a>',
     masthead(t, prefix),
@@ -267,7 +320,7 @@ function guidePage(key, t, slug, guide) {
       ' loading="lazy" decoding="async" alt="' + escape(alt) +
       '"></a><figcaption>' + escape(caption) + '</figcaption></figure>';
   });
-  return publicHead(key, t, { ...guide, title: guide.title + " | Any2WebP" }, leaf) + "\n" + [
+  return publicHead(key, t, { ...guide, title: guide.title + " | Any2WebP" }, leaf, guideMetadata(t, slug, guide)) + "\n" + [
     "<body>",
     '<a class="skip" href="#main">' + escape(t.skip) + '</a>',
     masthead(t, prefix, leaf),
@@ -356,9 +409,31 @@ for (const [key, t] of translations) {
 }
 const indexedLeaves = ["", ...guideEntries.map(([slug]) => slug + "/")];
 const urls = translations.flatMap(([, t]) => indexedLeaves.map(leaf =>
-  "<url><loc>" + pageUrl(t, leaf) + "</loc></url>")).join("\n");
+  "<url><loc>" + pageUrl(t, leaf) + "</loc><lastmod>" + lastmod + "</lastmod></url>")).join("\n");
 await writeFile(join(output, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "\n</urlset>\n");
 await writeFile(join(output, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: " + site + "sitemap.xml\n");
+const llms = [
+  "# Any2WebP",
+  "",
+  "> " + locales.en.heroDescription,
+  "",
+  "## Canonical pages",
+  ...translations.map(([, t]) => "- " + t.label + ": " + pageUrl(t)),
+  "",
+  "## Conversion guides (English)",
+  ...guideEntries.map(([slug, guide]) => "- [" + guide.en.title + "](" + pageUrl(locales.en, slug + "/") + ")"),
+  "",
+  "## Online WebP converter",
+  "The homepage #online section converts one JPG, static PNG, or GIF up to 16 MB to WebP inside the browser with WebAssembly. Files stay in the browser and are not uploaded. Batch conversion, target-size compression, video to WebP or GIF, and frame editing require the desktop app.",
+  "",
+  "## Authoritative sources",
+  "- Repository: " + repo,
+  "- README: " + repo + "/blob/main/README.md",
+  "- License (MIT): " + repo + "/blob/main/LICENSE",
+  "- Latest release: " + repo + "/releases/latest",
+  "",
+].join("\n");
+await writeFile(join(output, "llms.txt"), llms);
 await writeFile(join(output, ".nojekyll"), "");
 console.log("Built " + translations.length + " language pages in " + output);
