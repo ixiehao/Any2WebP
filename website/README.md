@@ -16,7 +16,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/website
 
 首页提供 Mac 正式版与 Windows x64 预览版，介绍本机批量转换、JPG／PNG／GIF 转 WebP 与视频转动图。四篇三语教程按 Mac 版操作编写，涵盖 GIF 转无损 WebP、按目标体积压缩 WebP、视频片段转动图和系列图片合成动图。操作步骤和适用边界由 `guides.mjs` 维护。首页、教程和语言切换均用静态链接。
 
-搜索页有独立标题、描述和 canonical，语言版本互相声明 `hreflang`，英文为默认。首页以 `SoftwareApplication` 描述免费应用、兼容性、截图和下载入口。Sitemap 收录首页与教程，下载跳转页标记为 `noindex`。域名根目录的 robots.txt 由 [个人主页仓库](https://github.com/ixiehao/ixiehao.github.io) 指向项目 Sitemap。构建后运行 `website/verify.mjs` 核对上述入口。
+搜索页有独立标题、描述和 canonical，语言版本互相声明 `hreflang`，英文为默认。首页以 `SoftwareApplication` 与 `WebSite` 描述免费应用、归属、兼容性、截图和下载入口；三语教程以 `BreadcrumbList` 和 `HowTo` 描述与可见步骤一致的教程结构。页面显式声明 `twitter:title`、`twitter:description`、`theme-color` 和分享卡。Sitemap 收录首页与教程的全部规范网址并附可证实的 `lastmod` 构建日期，下载跳转页标记为 `noindex`；`llms.txt` 汇总三语规范入口、在线转换范围和权威源码链接。域名根目录的 robots.txt 由 [个人主页仓库](https://github.com/ixiehao/ixiehao.github.io) 指向项目 Sitemap。构建后运行 `website/verify.mjs` 核对上述入口。
 
 ## 在线转换
 
