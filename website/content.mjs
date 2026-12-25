@@ -36,7 +36,7 @@ export const locales = {
     downloadIntel: "Download for Intel",
     requirement: "Mac · Apple Silicon or Intel · macOS 13 or later",
     screenshotAlt: "Any2WebP showing the teal hummingbird GIF and its lossless WebP export side by side",
-    shareAlt: "Any2WebP icon and a screenshot comparing GIF and WebP, with the tagline Convert images and video clips to WebP or GIF.",
+    shareAlt: "Any2WebP converts, compresses and animates files locally, with a GIF and WebP comparison.",
     screenshotCaption: "The comparison below uses the GIF and lossless WebP shown here.",
     featureHeading: "What you can do in the Mac app",
     cards: [
@@ -120,7 +120,7 @@ export const locales = {
     downloadIntel: "下载 Intel 版",
     requirement: "Mac · Apple 芯片或 Intel · macOS 13 或更新版本",
     screenshotAlt: "Any2WebP 左右同步对比青羽蜂鸟的 GIF 原图和无损 WebP 成品",
-    shareAlt: "Any2WebP 图标和 GIF、WebP 对比截图，配有「图片和视频片段转 WebP 或 GIF」文字。",
+    shareAlt: "Any2WebP 图片轻松转换 WebP 与 GIF，本地转换、压缩图片并制作动图。",
     screenshotCaption: "下方对比使用截图中的 GIF 原图和无损 WebP 成品。",
     featureHeading: "Mac 版完整功能",
     cards: [
@@ -204,7 +204,7 @@ export const locales = {
     downloadIntel: "Intel 版をダウンロード",
     requirement: "Mac · Apple シリコンまたは Intel · macOS 13 以降",
     screenshotAlt: "青緑のハチドリの GIF と可逆 WebP を並べて表示した Any2WebP の画面",
-    shareAlt: "Any2WebP のアイコンと GIF・WebP の比較画面。画像や動画を WebP・GIF に変換。",
+    shareAlt: "Any2WebP で画像を WebP・GIF に変換。変換前後の比較画面。",
     screenshotCaption: "下の比較には、画面にある GIF と可逆 WebP を使っています。",
     featureHeading: "Mac 版でできること",
     cards: [
