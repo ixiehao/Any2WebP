@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · 日本語
 
+<p align="center"><img src="docs/promotion/any2webp-overview-ja.webp" width="790" alt="Any2WebP — 画像を変換。 WebP・GIF に。 ローカルで画像の変換、圧縮、アニメーション作成。"></p>
+
 **Mac で使える、シンプルな WebP 画像変換アプリ。** 写真、スクリーンショット、アニメーション、動画の一部を WebP や GIF に変換できます。ファイルをドラッグして、形式を選んで一括変換。MIT ライセンスのオープンソースで、無料で使えます。
 
 [macOS 版をダウンロード](https://ixiehao.github.io/Any2WebP/ja/download/) · [Windows x64 プレビュー版](https://ixiehao.github.io/Any2WebP/ja/#windows-preview) · [公式サイト](https://ixiehao.github.io/Any2WebP/ja/) · [MIT ライセンス](LICENSE)

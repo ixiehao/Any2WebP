@@ -2,6 +2,8 @@
 
 English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
+<p align="center"><img src="docs/promotion/any2webp-overview-en.webp" width="790" alt="Any2WebP — Convert images to WebP or GIF, compress and animate files locally."></p>
+
 **A simple WebP image converter for Mac.** Turn photos, screenshots, animations, and video clips into WebP or GIF. Drag in your files, choose a format, and convert them quickly in a local batch. Any2WebP is free and open source under the MIT license.
 
 [Download for macOS](https://ixiehao.github.io/Any2WebP/download/) · [Windows x64 preview](https://ixiehao.github.io/Any2WebP/#windows-preview) · [Website](https://ixiehao.github.io/Any2WebP/) · [MIT license](LICENSE)
