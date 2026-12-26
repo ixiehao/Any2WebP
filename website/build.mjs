@@ -459,7 +459,14 @@ const urls = translations.flatMap(([, t]) => indexedLeaves.map(leaf =>
 await writeFile(join(output, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
   urls + "\n</urlset>\n");
-await writeFile(join(output, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: " + site + "sitemap.xml\n");
+const aiCrawlers = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
+  "Claude-User", "PerplexityBot", "Google-Extended", "Applebot-Extended", "CCBot"];
+const robots = "# Public product pages: AI search and answer crawlers are explicitly welcome.\n"
+  + "# The same agents are listed in the domain-root robots.txt: https://ixiehao.github.io/robots.txt\n"
+  + "User-agent: *\nAllow: /\n\n"
+  + aiCrawlers.map((bot) => `User-agent: ${bot}\nAllow: /\n\n`).join("")
+  + "Sitemap: " + site + "sitemap.xml\n";
+await writeFile(join(output, "robots.txt"), robots);
 const llms = [
   "# Any2WebP",
   "",
