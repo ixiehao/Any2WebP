@@ -62,6 +62,10 @@ assert.match(await read("ONLINE-CONVERTER-NOTICES.txt"), /image-webp/);
 
 const sitemap = await read("sitemap.xml");
 assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).sort(), expectedUrls.sort());
+assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
+assert.equal([...sitemap.matchAll(/<xhtml:link rel="alternate"/g)].length,
+  expectedUrls.length * (languages.length + 1), "sitemap must list every language alternate and x-default");
+assert.equal([...sitemap.matchAll(/<url>/g)].length, expectedUrls.length);
 const lastmods = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(match => match[1]);
 assert.equal(lastmods.length, expectedUrls.length);
 for (const date of lastmods) assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
@@ -69,7 +73,9 @@ assert.equal(new Set(lastmods).size, 1, "sitemap lastmod must come from one veri
 assert.match(await read("robots.txt"), /Sitemap: https:\/\/ixiehao\.github\.io\/Any2WebP\/sitemap\.xml/);
 const llms = await read("llms.txt");
 assert.ok(llms.startsWith("# Any2WebP\n"));
-for (const [, route] of languages) assert.ok(llms.includes(site + route));
+for (const [, route] of languages) {
+  for (const page of pages) assert.ok(llms.includes(site + route + page + "index.md"), site + route + page + "index.md");
+}
 assert.ok(llms.includes("https://github.com/ixiehao/Any2WebP/releases/latest"));
 
 await losslessWebp("assets/display/hummingbird-poster.webp", 320, 224);
@@ -115,6 +121,10 @@ for (const [lang, route] of languages) {
     assert.doesNotMatch(html, /<meta name="robots" content="noindex">/);
     assert.equal([...html.matchAll(/<h1[ >]/g)].length, 1);
     assert.ok(html.includes('<link rel="alternate" hreflang="x-default" href="' + site + page + '">'));
+    assert.ok(html.includes('<link rel="alternate" type="text/markdown" href="' + url + 'index.md">'));
+    assert.ok(html.includes('<link rel="describedby" type="text/plain" href="' + site + 'llms.txt">'));
+    const markdown = await read(path + "index.md");
+    assert.ok(markdown.startsWith("# ") && markdown.includes("<" + url + ">"));
     for (const [targetLang, targetRoute] of languages) {
       const target = site + targetRoute + page;
       assert.ok(html.includes('<link rel="alternate" hreflang="' + targetLang + '" href="' + target + '">'));
