@@ -113,6 +113,8 @@ function publicHead(key, t, copy, leaf = "", structuredData = "") {
   return head({ ...copy, lang: t.lang }, pathPrefix(t, leaf), url, [
     ...alternates,
     '  <link rel="alternate" hreflang="x-default" href="' + site + leaf + '">',
+    '  <link rel="alternate" type="text/markdown" href="' + url + 'index.md">',
+    '  <link rel="describedby" type="text/plain" href="' + site + 'llms.txt">',
     '  <meta property="og:type" content="website">',
     '  <meta property="og:site_name" content="Any2WebP">',
     '  <meta property="og:locale" content="' + t.socialLocale + '">',
@@ -352,6 +354,42 @@ function downloadPage(t) {
     '</a><p class="requirements">' + escape(t.previewNote) + '</p></main></body></html>\n';
 }
 
+function markdownHome(key, t) {
+  const url = pageUrl(t);
+  return [
+    "# " + t.title, "", "> " + t.description, "", "<" + url + ">", "",
+    "## " + t.featureHeading, "",
+    ...t.cards.flatMap(([, title, text]) => ["### " + title, "", text, ""]),
+    "## " + t.formatHeading, "", t.formatDescription, "",
+    ...t.stillRows.map(([label, type, use]) => "- **" + label + "** — " + type + ". " + use),
+    "", "## " + t.guidesHeading, "",
+    ...guideEntries.map(([slug, guide]) =>
+      "- [" + guide[key].title + "](" + pageUrl(t, slug + "/") + "index.md): " + guide[key].description),
+    "", "## " + t.installHeading, "", t.installIntro, "", t.requirement, "",
+    "- macOS Apple Silicon: [" + asset + "](" + dmg + ")",
+    "- macOS Intel: [" + intelAsset + "](" + intelDmg + ")",
+    "- Windows x64 preview: [" + "Any2WebP-" + windowsVersion + "-windows-preview_x64-setup.exe" + "](" + windowsExe + ")",
+    "- [Release notes](" + repo + "/releases/latest)", "",
+    "## Online converter", "", t.online.scope, "", t.online.fullFeatures, "",
+    "## Source", "", "- Repository: " + repo, "- License (MIT): " + repo + "/blob/main/LICENSE", "",
+  ].join("\n");
+}
+
+function markdownGuide(key, t, slug, guide) {
+  const url = pageUrl(t, slug + "/");
+  const relatedSlug = guides[slug].related;
+  const related = guides[relatedSlug][key];
+  return [
+    "# " + guide.title, "", "> " + guide.description, "", "<" + url + ">", "",
+    "## " + t.stepsHeading, "",
+    ...guide.steps.map((step, index) => (index + 1) + ". " + step), "",
+    "## " + guide.detailHeading, "", guide.detail, "",
+    "- [" + related.title + "](" + pageUrl(t, relatedSlug + "/") + "index.md)",
+    "- [" + t.title + "](" + pageUrl(t) + "index.md)", "",
+    t.requirement, "",
+  ].join("\n");
+}
+
 const assets = {
   "style.css": "website/style.css",
   "demo.js": "website/demo.js",
@@ -400,29 +438,46 @@ await Promise.all(Object.entries(assets).map(([destination, source]) =>
 for (const [key, t] of translations) {
   await mkdir(join(output, t.route, "download"), { recursive: true });
   await writeFile(join(output, t.route, "index.html"), page(key, t) + "\n");
+  await writeFile(join(output, t.route, "index.md"), markdownHome(key, t) + "\n");
   await writeFile(join(output, t.route, "download/index.html"), downloadPage(t));
   for (const [slug, guide] of guideEntries) {
     const path = join(output, t.route, slug);
     await mkdir(path, { recursive: true });
     await writeFile(join(path, "index.html"), guidePage(key, t, slug, guide[key]) + "\n");
+    await writeFile(join(path, "index.md"), markdownGuide(key, t, slug, guide[key]) + "\n");
   }
 }
 const indexedLeaves = ["", ...guideEntries.map(([slug]) => slug + "/")];
+const sitemapAlternates = leaf => [
+  ...translations.map(([, target]) =>
+    '    <xhtml:link rel="alternate" hreflang="' + target.lang + '" href="' + pageUrl(target, leaf) + '" />'),
+  '    <xhtml:link rel="alternate" hreflang="x-default" href="' + site + leaf + '" />',
+].join("\n");
 const urls = translations.flatMap(([, t]) => indexedLeaves.map(leaf =>
-  "<url><loc>" + pageUrl(t, leaf) + "</loc><lastmod>" + lastmod + "</lastmod></url>")).join("\n");
+  "  <url>\n    <loc>" + pageUrl(t, leaf) + "</loc>\n" + sitemapAlternates(leaf) +
+  "\n    <lastmod>" + lastmod + "</lastmod>\n  </url>")).join("\n");
 await writeFile(join(output, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n' +
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "\n</urlset>\n");
-await writeFile(join(output, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: " + site + "sitemap.xml\n");
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+  urls + "\n</urlset>\n");
+const aiCrawlers = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
+  "Claude-User", "PerplexityBot", "Google-Extended", "Applebot-Extended", "CCBot"];
+const robots = "# Public product pages: AI search and answer crawlers are explicitly welcome.\n"
+  + "# The same agents are listed in the domain-root robots.txt: https://ixiehao.github.io/robots.txt\n"
+  + "User-agent: *\nAllow: /\n\n"
+  + aiCrawlers.map((bot) => `User-agent: ${bot}\nAllow: /\n\n`).join("")
+  + "Sitemap: " + site + "sitemap.xml\n";
+await writeFile(join(output, "robots.txt"), robots);
 const llms = [
   "# Any2WebP",
   "",
   "> " + locales.en.heroDescription,
   "",
   "## Canonical pages",
-  ...translations.map(([, t]) => "- " + t.label + ": " + pageUrl(t)),
+  ...translations.map(([, t]) => "- [" + t.label + "](" + pageUrl(t) + "index.md)"),
   "",
-  "## Conversion guides (English)",
-  ...guideEntries.map(([slug, guide]) => "- [" + guide.en.title + "](" + pageUrl(locales.en, slug + "/") + ")"),
+  "## Conversion guides",
+  ...translations.flatMap(([key, t]) => guideEntries.map(([slug, guide]) =>
+    "- [" + guide[key].title + "](" + pageUrl(t, slug + "/") + "index.md)")),
   "",
   "## Online WebP converter",
   "The homepage #online section converts one JPG, static PNG, or GIF up to 16 MB to WebP inside the browser with WebAssembly. Files stay in the browser and are not uploaded. Batch conversion, target-size compression, video to WebP or GIF, and frame editing require the desktop app.",
