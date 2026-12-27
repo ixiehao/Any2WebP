@@ -12,6 +12,7 @@ const root = resolve(here, "..");
 const output = resolve(process.argv[2] || join(root, "dist/website"));
 const site = "https://ixiehao.github.io/Any2WebP/";
 const repo = "https://github.com/ixiehao/Any2WebP";
+const star = "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z";
 const version = "0.2.35";
 const asset = `Any2WebP-${version}-Mac-AppleSilicon.dmg`;
 const intelAsset = `Any2WebP-${version}-Mac-Intel.dmg`;
@@ -100,7 +101,9 @@ function masthead(t, prefix, leaf = "") {
 }
 
 function footer(t) {
-  return '<footer class="container footer"><span>Any2WebP · ' + escape(t.free) +
+  return '<footer class="container footer"><p class="star-ask"><a href="' + repo +
+    '"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + star + '"/></svg><span>' +
+    escape(t.starAsk) + '</span></a></p><span>Any2WebP · ' + escape(t.free) +
     '</span><div><a href="' + repo + '">GitHub</a><a href="' + repo + '/issues/new/choose">' +
     escape(t.support) + '</a></div></footer>';
 }
