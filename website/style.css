@@ -108,6 +108,10 @@ figcaption span { white-space: nowrap; color: var(--muted); }
 .downloads { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 10px; font-size: .875rem; }
 .downloads a { text-underline-offset: 4px; }
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 35px; padding-block: 25px; color: var(--muted); font-size: .875rem; }
+.star-ask { flex: 1 0 100%; margin: 0; }
+.star-ask a { display: inline-flex; gap: 7px; align-items: flex-start; color: var(--accent); font-weight: 600; text-decoration: none; }
+.star-ask a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.star-ask svg { width: 14px; height: 14px; flex: none; margin-top: .18em; fill: currentColor; }
 .download-page { padding-block: 56px; }
 .download-page h1 { margin-block: 26px; font-size: min(2.5rem, 8vw); }
 
