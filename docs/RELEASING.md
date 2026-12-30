@@ -24,20 +24,19 @@ dist/.dmg-tools/bin/python3 -m pip install -r Scripts/dmg-requirements.txt
 ## 准备公开版
 
 1. 在 Any2WebP 的独立 Git 仓库中完成评审和合并。确认 `origin` 指向官方仓库，工作区干净，Cargo、Tauri、应用顶栏与关于窗口使用同一版本。运行[构建与回归](DEVELOPMENT.md)中的检查。
-2. 使用批准的签名方式构建。公开版可采用 ad-hoc 签名，发布说明需明确写明未经 Apple 公证，并链接 Apple 的首次打开说明。使用经过公证的分发流程时，将 Developer ID Application 证书及公证凭据存放于钥匙串或 CI Secrets，通过对应环境变量指定。
+2. 使用批准的签名方式构建。正式 Mac 版使用 Developer ID Application 签名和 Apple 公证。证书及公证凭据存放于钥匙串，通过对应环境变量指定。ad-hoc 仅用于明确标注未公证的试用或预览。
 
    ```sh
-   ./Scripts/prepare-release.sh --release-ad-hoc
-
-   ANY2WEBP_SIGN_IDENTITY='Developer ID Application: 团队名 (TEAMID)' \
-   ANY2WEBP_NOTARY_PROFILE='any2webp-distribution' \
-     ./Scripts/prepare-release.sh --stable
+   export ANY2WEBP_SIGN_IDENTITY='Developer ID Application: 团队名 (TEAMID)'
+   export ANY2WEBP_NOTARY_PROFILE='your-notary-profile'
+   ANY2WEBP_ARCH=arm64 ANY2WEBP_WEBP_PREFIX=/path/to/arm64-deps ANY2WEBP_GIFLIB_PREFIX=/path/to/arm64-deps ./Scripts/prepare-release.sh --stable
+   ANY2WEBP_ARCH=x86_64 ANY2WEBP_WEBP_PREFIX=/path/to/x86_64-deps ANY2WEBP_GIFLIB_PREFIX=/path/to/x86_64-deps ./Scripts/prepare-release.sh --stable
    ```
 
-3. 核对 `dist/releases/vX.Y.Z-<arch>/` 中的 DMG、SHA-256 和构建来源。脚本验证包内签名、镜像、标识、版本、预期架构（`arm64` 对应 Apple Silicon，`x86_64` 对应 Intel）、最低 macOS 版本和许可文件，公证流程另外验证票据和 Gatekeeper。用镜像中拖出的副本实测启动，导入 [测试动图](../engine/samples/planet.gif) 验证 WebP 和 GIF 导出与成品解码，并核对菜单及顶栏在三种语言下的状态。首次以某个最低系统版本发布或降低最低系统版本时，在对应 macOS 版本的实机或虚拟机重复启动与一次转换，不只依赖构建机。
+3. 公证流程预检签名身份及钥匙串配置，提交前将签名候选及 SHA-256 存入 `dist/releases/notary-evidence/vX.Y.Z-<arch>/`（可通过 `ANY2WEBP_NOTARY_EVIDENCE_DIR` 指定），记录提交 ID、状态及官方日志。网络异常时按原提交 ID 查询，并保留原候选继续附票和验包。核对 `dist/releases/vX.Y.Z-<arch>-Notarized/` 中的 DMG、SHA-256 和构建来源。脚本验证包内签名、镜像、标识、版本、预期架构（`arm64` 对应 Apple Silicon，`x86_64` 对应 Intel）、最低 macOS 版本和许可文件，公证流程另外验证票据和 Gatekeeper。用镜像中拖出的副本实测启动，导入 [测试动图](../engine/samples/planet.gif) 验证 WebP 和 GIF 导出与成品解码，并核对菜单及顶栏在三种语言下的状态。首次以某个最低系统版本发布或降低最低系统版本时，在对应 macOS 版本的实机或虚拟机重复启动与一次转换，不只依赖构建机。
 
 ## 发布到 GitHub
 
 1. 得到本次公开发布授权后，确认受保护默认分支上的提交、构建来源和 Git tree 一致，在该提交创建 `vX.Y.Z` 标记。标记与已公开产物保留原版本，修复使用新版本。
-2. 在官方仓库创建 Release 草稿，使用该标签，附上 DMG 和对应的 `.dmg.sha256`。Apple 芯片与 Intel 两种架构的产物放在同一个 Release 中，文件名分别带 `-Mac-AppleSilicon` 和 `-Mac-Intel` 后缀，各自附校验文件。从 [CHANGELOG.md](../CHANGELOG.md) 提取英语、简体中文和日语变更说明，写明适用架构（Apple Silicon 或 Intel）、最低 macOS 版本、视频依赖和签名状态。预览包同样从匹配标签的干净源码构建，并保留文件名中的 `-preview`。
+2. 在官方仓库创建 Release 草稿，使用该标签，附上 DMG 和对应的 `.dmg.sha256`。Apple 芯片与 Intel 两种架构的产物放在同一个 Release 中，文件名分别带 `-Mac-AppleSilicon-Notarized` 和 `-Mac-Intel-Notarized` 后缀，各自附校验文件。从 [CHANGELOG.md](../CHANGELOG.md) 提取英语、简体中文和日语变更说明，写明适用架构（Apple Silicon 或 Intel）、最低 macOS 版本、视频依赖和签名状态。预览包同样从匹配标签的干净源码构建，并保留文件名中的 `-preview`。
 3. 核对草稿后公开发布。公开版设为 Latest，匿名访问 `releases/latest` 确认跳转到新标签，并用较旧的 Any2WebP 实测「检查更新」。预览版标记为 Pre-release。从公开地址重新下载 DMG 和校验文件，用 `shasum -a 256 -c` 验算并与本地产物比对。同步验证三语官网的 DMG 和校验文件直链。[GitHub Releases 文档](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)

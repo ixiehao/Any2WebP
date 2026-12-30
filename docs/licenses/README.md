@@ -1,6 +1,6 @@
 # License sources
 
-`RUST-NOTICES.txt` is generated from the target platform's locked Cargo graph. It includes the crate archive URL and the license files from the archive. The [version-specific overrides](rust-overrides.json) supply license text for crates whose packages omit it.
+`RUST-NOTICES.txt` is generated from the target platform's locked Cargo graph. It includes the crate archive URL and the license files from the archive. The generator also copies the exact Rust toolchain’s standard-library copyright report and includes the standard-library MIT and Apache-2.0 texts. The [version-specific overrides](rust-overrides.json) supply license text for crates whose packages omit it.
 
 | Text | Source |
 | --- | --- |

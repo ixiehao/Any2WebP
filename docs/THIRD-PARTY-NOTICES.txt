@@ -36,6 +36,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 GIFLIB
 ======
 
+Copyright (C) Eric S. Raymond (GIFLIB source headers).
+Copyright (C) 1989 Gershon Elber (GIFLIB source headers).
+Copyright (C) 2008 Otto Moerbeek (openbsd-reallocarray.c).
+The following MIT license is reproduced from GIFLIB's COPYING file.
+
 = MIT LICENSE
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -62,6 +67,9 @@ Tauri and Rust dependencies
 
 Tauri: Apache-2.0 or MIT. RUST-NOTICES.txt in the application bundle lists the
 locked Rust dependency versions, license texts, and corresponding source URLs.
+For the unmodified MPL-2.0 crates, the exact corresponding source archives
+identified in that file are available under MPL-2.0. The Rust standard library
+copyright report is distributed as RUST-STANDARD-LIBRARY-COPYRIGHT.html.
 
 The app also includes libwebp-PATENTS.txt, the WebM Project patent grant.
 

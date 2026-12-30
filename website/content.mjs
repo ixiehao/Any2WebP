@@ -66,6 +66,8 @@ export const locales = {
     formatSource: "About WebP",
     installHeading: "Get Any2WebP for Mac",
     installIntro: "Open the DMG and drag Any2WebP to Applications. For video conversion, check FFmpeg and ffprobe in Help → Check Dependencies.",
+    thirdPartyNotices: "Third-party notices",
+    onlineNotices: "Online converter licenses",
     previewNote: "The current build is ad-hoc signed. It has no Apple notarization.",
     windows: {
       heading: "Windows x64 preview",
@@ -151,6 +153,8 @@ export const locales = {
     formatSource: "了解 WebP",
     installHeading: "把 Any2WebP 装到 Mac",
     installIntro: "打开 DMG，将 Any2WebP 拖入「应用程序」。处理视频前，可在「帮助 → 检查依赖」检查 FFmpeg 和 ffprobe。",
+    thirdPartyNotices: "第三方许可",
+    onlineNotices: "在线转换器许可",
     previewNote: "当前安装包使用临时签名，未经 Apple 公证。",
     windows: {
       heading: "Windows x64 预览版",
@@ -236,6 +240,8 @@ export const locales = {
     formatSource: "WebP の詳細",
     installHeading: "Any2WebP を Mac にインストール",
     installIntro: "DMG を開き、Any2WebP を「アプリケーション」にドラッグします。動画の変換には「ヘルプ → 依存ツールを確認」で FFmpeg と ffprobe を確認してください。",
+    thirdPartyNotices: "サードパーティのライセンス",
+    onlineNotices: "オンライン変換のライセンス",
     previewNote: "現在のビルドはアドホック署名です。Apple の公証はありません。",
     windows: {
       heading: "Windows x64 プレビュー版",

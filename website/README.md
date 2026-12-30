@@ -10,7 +10,7 @@ node website/verify.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/website
 ```
 
-`content.mjs` 保存三语文案，构建脚本复用项目截图、图标、测试动图和许可文件。Mac 正式版按钮通过 GitHub `releases/latest/download/` 直接获取附件，三个语言的 `download/` 路径指向 Apple 芯片版 DMG。Intel 版 DMG 在首屏和安装区提供独立按钮，两种架构各自带 SHA-256 链接。Windows x64 预览版按钮直连对应的预发布附件，安装说明和 SHA-256 链接放在首页的 `#windows-preview`。更新版本时修改 `build.mjs` 中对应平台的版本号，并验证下载和 SHA-256。
+`content.mjs` 保存三语文案，构建脚本复用项目截图、图标、测试动图和许可文件。Mac 正式版按钮通过 GitHub `releases/download/vX.Y.Z/` 直接获取附件，三个语言的 `download/` 路径指向 Apple 芯片版 DMG。Intel 版 DMG 在首屏和安装区提供独立按钮，两种架构各自带 SHA-256 链接。Windows x64 预览版按钮直连对应的预发布附件，安装说明和 SHA-256 链接放在首页的 `#windows-preview`。更新版本时修改 `build.mjs` 中对应平台的版本号，并验证下载和 SHA-256。
 
 ## 搜索入口
 
@@ -22,7 +22,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/website
 
 首屏以 Mac 版下载为主入口，另设 Windows x64 预览版下载。在线体验独占一栏，位于 Mac 版功能介绍之后，可一次将一张 JPG、静态 PNG 或 GIF 转为 WebP。浏览器把文件交给独立 Worker，使用 WebAssembly 转换，站点只提供程序资源。每个文件最多 16 MB、12.5 百万像素和 8192 px 长边。GIF 最多 240 帧且累计画布不超过 2400 万像素，支持透明度、帧延时与循环。转换保留解码后的画面，有限循环次数最多为 WebP 可表示的 65,535 次。
 
-`converter/Cargo.lock` 锁定浏览器转换器依赖。构建时发布 WebAssembly 和依赖许可证，可在 `ONLINE-CONVERTER-NOTICES.txt` 查阅。使用 `cargo test --manifest-path website/converter/Cargo.toml --locked` 验证编解码。
+`converter/Cargo.lock` 锁定浏览器转换器依赖。构建时发布 WebAssembly 和依赖许可证，可在 `ONLINE-CONVERTER-NOTICES.txt` 和 `RUST-STANDARD-LIBRARY-COPYRIGHT.html` 查阅。使用 `cargo test --manifest-path website/converter/Cargo.toml --locked` 验证编解码。
 
 ## 图片和下载素材
 

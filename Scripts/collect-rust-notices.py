@@ -1,6 +1,7 @@
 """Build the license and corresponding-source index for Any2WebP."""
 
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -74,10 +75,22 @@ def write_notices(target, destination, manifest=None):
         f"Any2WebP Rust dependency notices ({target})\n\n"
         "Each source link identifies the exact archived crate used for this distribution.\n"
         "Cargo's locked dependency graph includes runtime and build dependencies.\n"
+        "Exact source archives are listed for the unmodified MPL-2.0 crates.\n"
+        "The Rust standard library's copyright and third-party notices are in "
+        "RUST-STANDARD-LIBRARY-COPYRIGHT.html, alongside this file.\n"
     )
     full_texts = [f"License text {number}\n{'=' * 24}\n{text}"
                   for text, number in text_numbers.items()]
-    destination.write_text("\n\n".join([heading, *rows, *full_texts]) + "\n", encoding="utf-8")
+    rust_sysroot = Path(subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip())
+    rust_docs = rust_sysroot / "share/doc/rust"
+    stdlib_licenses = [
+        (rust_docs / "licenses" / name).read_text(encoding="utf-8").strip()
+        for name in ("MIT.txt", "Apache-2.0.txt")
+    ]
+    shutil.copyfile(rust_docs / "COPYRIGHT-library.html", destination.with_name("RUST-STANDARD-LIBRARY-COPYRIGHT.html"))
+    destination.write_text("\n\n".join([
+        heading, *rows, *full_texts, "Rust standard library licenses", *stdlib_licenses,
+    ]) + "\n", encoding="utf-8")
     print(f"Recorded {len(packages)} Rust dependencies and {len(text_numbers)} notice texts.")
 
 

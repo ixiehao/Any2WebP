@@ -84,6 +84,7 @@ function refreshLanguage(choice, save = false) {
       feedback: t("aboutFeedback"),
       localProcessing: t("aboutLocalProcessing"),
       license: t("aboutLicense"),
+      thirdPartyLicenses: t("aboutThirdPartyLicenses"),
     },
   };
   menuEventsReady.then(() => invoke("set_menu_language", { labels, preference })).catch(console.warn);

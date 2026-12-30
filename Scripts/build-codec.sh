@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-arch="$(uname -m)"
+arch="${ANY2WEBP_ARCH:-$(uname -m)}"
 case "$arch" in
   arm64) triple=aarch64-apple-darwin ;;
   x86_64) triple=x86_64-apple-darwin ;;
@@ -13,7 +13,7 @@ webp="${ANY2WEBP_WEBP_PREFIX:-$(brew --prefix webp)}"
 gif="${ANY2WEBP_GIFLIB_PREFIX:-$(brew --prefix giflib)}"
 min_version="$(plutil -extract bundle.macOS.minimumSystemVersion raw -o - src-tauri/tauri.conf.json)"
 mkdir -p src-tauri/binaries
-clang -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -mmacosx-version-min="$min_version" \
+clang -arch "$arch" -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -mmacosx-version-min="$min_version" \
   -I"$webp/include" -I"$gif/include" engine/codec.c engine/adjustment.c \
   "$webp/lib/libwebpmux.a" "$webp/lib/libwebpdemux.a" \
   "$webp/lib/libwebp.a" "$webp/lib/libsharpyuv.a" "$gif/lib/libgif.a" \
