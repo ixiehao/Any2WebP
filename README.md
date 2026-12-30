@@ -6,7 +6,7 @@ English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 **A simple WebP image converter for Mac.** Turn photos, screenshots, animations, and video clips into WebP or GIF. Drag in your files, choose a format, and convert them quickly in a local batch. Any2WebP is free and open source under the MIT license.
 
-[Download for macOS](https://ixiehao.github.io/Any2WebP/download/) · [Windows x64 preview](https://ixiehao.github.io/Any2WebP/#windows-preview) · [Website](https://ixiehao.github.io/Any2WebP/) · [MIT license](LICENSE)
+[Download for Apple Silicon](https://github.com/ixiehao/Any2WebP/releases/download/v0.3.0/Any2WebP-0.3.0-Mac-AppleSilicon-Notarized.dmg) · [Download for Intel](https://github.com/ixiehao/Any2WebP/releases/download/v0.3.0/Any2WebP-0.3.0-Mac-Intel-Notarized.dmg) · [Windows x64 preview](https://ixiehao.github.io/Any2WebP/#windows-preview) · [Website](https://ixiehao.github.io/Any2WebP/) · [MIT license](LICENSE)
 
 <img src="website/assets/display/workspace-en-1440.webp" width="720" alt="Any2WebP comparing the Teal Hummingbird GIF and its lossless WebP export side by side">
 
@@ -58,7 +58,7 @@ Google measured about 26% smaller files for lossless WebP versus PNG, and 25–3
 
 ## Install and use
 
-- The Mac app supports **Apple Silicon and Intel Macs** and requires **macOS 13.0 or later**. Download the DMG that matches your Mac (`Any2WebP-X.Y.Z-Mac-AppleSilicon.dmg` or `Any2WebP-X.Y.Z-Mac-Intel.dmg`) and drag Any2WebP into Applications. Signing details are in the release notes. [GitHub Releases](https://github.com/ixiehao/Any2WebP/releases/latest)
+- The Mac app supports **Apple Silicon and Intel Macs** and requires **macOS 13.0 or later**. Download the DMG that matches your Mac (`Any2WebP-X.Y.Z-Mac-AppleSilicon-Notarized.dmg` or `Any2WebP-X.Y.Z-Mac-Intel-Notarized.dmg`) and drag Any2WebP into Applications. Both installers are Developer ID signed and notarized by Apple. [GitHub Releases](https://github.com/ixiehao/Any2WebP/releases/latest)
 - Image conversion works out of the box. Video import uses FFmpeg and ffprobe. Open **Help → Check Dependencies** to view **Video Dependencies** and check or repair the tools.
 - Supported inputs include JPEG, PNG, WebP, GIF, APNG, HEIC/HEIF, AVIF, TIFF, BMP, ICO, PSD, JPEG 2000, JPEG XL, MP4, MOV, and WebM. Export to WebP or GIF.
 - English, Simplified Chinese, and Japanese are available. The app follows the system by default, with manual selection in the macOS **Language** menu.

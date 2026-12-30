@@ -210,7 +210,7 @@ for (const [lang, route] of languages) {
       assert.equal(data.author.name, "ixiehao");
       assert.ok(hero.includes('<a class="button" href="' + data.downloadUrl + '"'));
       assert.ok(online.includes('href="' + data.downloadUrl + '"'));
-      const intelAsset = hero.match(/href="(https:\/\/github\.com\/ixiehao\/Any2WebP\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/Any2WebP-([0-9]+\.[0-9]+\.[0-9]+)-Mac-Intel\.dmg)"/);
+      const intelAsset = hero.match(/href="(https:\/\/github\.com\/ixiehao\/Any2WebP\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/Any2WebP-([0-9]+\.[0-9]+\.[0-9]+)-Mac-Intel-Notarized\.dmg)"/);
       assert.ok(intelAsset, url + " links to the Intel installer");
       const [, intelDmg, intelVersion] = intelAsset;
       intelDownloads.add(intelDmg);
@@ -219,6 +219,8 @@ for (const [lang, route] of languages) {
       assert.ok(macDetails.includes('href="' + intelDmg + '.sha256"'));
       assert.ok(macDetails.includes('href="' + data.downloadUrl + '.sha256"'));
       assert.equal(intelVersion, data.softwareVersion);
+      assert.ok(data.downloadUrl.endsWith(`/v${intelVersion}/Any2WebP-${intelVersion}-Mac-AppleSilicon-Notarized.dmg`));
+      assert.ok(intelDmg.endsWith(`/v${intelVersion}/Any2WebP-${intelVersion}-Mac-Intel-Notarized.dmg`));
       const hrefs = [...html.matchAll(/<h3><a href="([^"]+)"/g)].map(match => new URL(match[1], url).href);
       for (const guide of pages.slice(1)) assert.ok(hrefs.includes(url + guide));
     }

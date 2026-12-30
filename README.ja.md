@@ -6,7 +6,7 @@
 
 **Mac で使える、シンプルな WebP 画像変換アプリ。** 写真、スクリーンショット、アニメーション、動画の一部を WebP や GIF に変換できます。ファイルをドラッグして、形式を選んで一括変換。MIT ライセンスのオープンソースで、無料で使えます。
 
-[macOS 版をダウンロード](https://ixiehao.github.io/Any2WebP/ja/download/) · [Windows x64 プレビュー版](https://ixiehao.github.io/Any2WebP/ja/#windows-preview) · [公式サイト](https://ixiehao.github.io/Any2WebP/ja/) · [MIT ライセンス](LICENSE)
+[Apple シリコン版をダウンロード](https://github.com/ixiehao/Any2WebP/releases/download/v0.3.0/Any2WebP-0.3.0-Mac-AppleSilicon-Notarized.dmg) · [Intel 版をダウンロード](https://github.com/ixiehao/Any2WebP/releases/download/v0.3.0/Any2WebP-0.3.0-Mac-Intel-Notarized.dmg) · [Windows x64 プレビュー版](https://ixiehao.github.io/Any2WebP/ja/#windows-preview) · [公式サイト](https://ixiehao.github.io/Any2WebP/ja/) · [MIT ライセンス](LICENSE)
 
 <img src="website/assets/display/workspace-ja-1440.webp" width="720" alt="Any2WebP で青緑のハチドリの GIF と可逆 WebP の書き出し結果を比較">
 
@@ -58,7 +58,7 @@ Google の比較では、可逆圧縮の WebP は PNG より約 26%、非可逆�
 
 ## インストールと対応形式
 
-- Mac 版は **Apple シリコンまたは Intel Mac** に対応し、**macOS 13.0 以降**が必要です。Mac のアーキテクチャに合わせた DMG（`Any2WebP-X.Y.Z-Mac-AppleSilicon.dmg` または `Any2WebP-X.Y.Z-Mac-Intel.dmg`）をダウンロードし、Any2WebP を「アプリケーション」にドラッグします。署名についてはリリースノートをご確認ください。[GitHub Releases](https://github.com/ixiehao/Any2WebP/releases/latest)
+- Mac 版は **Apple シリコンまたは Intel Mac** に対応し、**macOS 13.0 以降**が必要です。Mac のアーキテクチャに合わせた DMG（`Any2WebP-X.Y.Z-Mac-AppleSilicon-Notarized.dmg` または `Any2WebP-X.Y.Z-Mac-Intel-Notarized.dmg`）をダウンロードし、Any2WebP を「アプリケーション」にドラッグします。どちらも Developer ID で署名され、Apple の公証を受けています。[GitHub Releases](https://github.com/ixiehao/Any2WebP/releases/latest)
 - 画像の変換はそのまま使えます。動画の読み込みには FFmpeg と ffprobe が必要です。「ヘルプ → 依存ツールを確認…」から「動画の依存ツール」を開けます。Homebrew があればインストールや修復を行えます。
 - JPEG、PNG、WebP、GIF、APNG、HEIC/HEIF、AVIF、TIFF、BMP、ICO、PSD、JPEG 2000、JPEG XL、MP4、MOV、WebM などを読み込めます。書き出しは WebP または GIF です。
 - 英語、簡体字中国語、日本語に対応します。既定ではシステム設定に従い、macOS の「言語」メニューで変更できます。

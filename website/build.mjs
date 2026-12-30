@@ -14,9 +14,9 @@ const site = "https://ixiehao.github.io/Any2WebP/";
 const repo = "https://github.com/ixiehao/Any2WebP";
 // Tabler Icons Outline v3.49.0, MIT (see THIRD-PARTY-NOTICES.txt).
 const star = "M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245";
-const version = "0.2.35";
-const asset = `Any2WebP-${version}-Mac-AppleSilicon.dmg`;
-const intelAsset = `Any2WebP-${version}-Mac-Intel.dmg`;
+const version = "0.3.0";
+const asset = `Any2WebP-${version}-Mac-AppleSilicon-Notarized.dmg`;
+const intelAsset = `Any2WebP-${version}-Mac-Intel-Notarized.dmg`;
 const dmg = repo + "/releases/download/v" + version + "/" + asset;
 const intelDmg = repo + "/releases/download/v" + version + "/" + intelAsset;
 const windowsVersion = "0.2.32";
@@ -289,7 +289,7 @@ function page(key, t) {
     '  </div></section>',
     '  <section class="container section" id="guides"><h2>' + escape(t.guidesHeading) + '</h2><div class="guide-links">' + guideCards + '</div></section>',
     '  <section class="container section"><div class="install"><div><h2>' + escape(t.installHeading) + '</h2>',
-    '    <p>' + escape(t.installIntro) + '</p><p class="requirements">' + escape(t.previewNote) + '</p></div>',
+    '    <p>' + escape(t.installIntro) + '</p><p class="requirements">' + escape(t.signingNote) + '</p></div>',
     '    <div class="install-actions">' + cta + intelDownloadButton(t, true) + '<div class="downloads"><a href="' + repo + '/releases/latest">' + escape(t.release) +
 '</a><a href="' + dmg + '.sha256">' + escape(t.checksumApple) + '</a><a href="' + intelDmg + '.sha256">' + escape(t.checksumIntel) + '</a></div></div>',
     '  </div>',
@@ -356,7 +356,7 @@ function downloadPage(t) {
     '  <meta name="robots" content="noindex">\n  <meta http-equiv="refresh" content="0;url=' + dmg + '">') +
     '\n<body><main class="download-page container"><a class="brand" href="../">Any2WebP</a>' +
     '<h1>' + escape(t.downloadReady) + '</h1><a class="button" href="' + dmg + '">' + escape(t.retry) +
-    '</a><p class="requirements">' + escape(t.previewNote) + '</p></main></body></html>\n';
+    '</a><p class="requirements">' + escape(t.signingNote) + '</p></main></body></html>\n';
 }
 
 function markdownHome(key, t) {
@@ -370,7 +370,7 @@ function markdownHome(key, t) {
     "", "## " + t.guidesHeading, "",
     ...guideEntries.map(([slug, guide]) =>
       "- [" + guide[key].title + "](" + pageUrl(t, slug + "/") + "index.md): " + guide[key].description),
-    "", "## " + t.installHeading, "", t.installIntro, "", t.requirement, "",
+    "", "## " + t.installHeading, "", t.installIntro, "", t.requirement, "", t.signingNote, "",
     "- macOS Apple Silicon: [" + asset + "](" + dmg + ")",
     "- macOS Intel: [" + intelAsset + "](" + intelDmg + ")",
     "- Windows x64 preview: [" + "Any2WebP-" + windowsVersion + "-windows-preview_x64-setup.exe" + "](" + windowsExe + ")",
