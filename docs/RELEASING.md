@@ -40,3 +40,16 @@ dist/.dmg-tools/bin/python3 -m pip install -r Scripts/dmg-requirements.txt
 1. 得到本次公开发布授权后，确认受保护默认分支上的提交、构建来源和 Git tree 一致，在该提交创建 `vX.Y.Z` 标记。标记与已公开产物保留原版本，修复使用新版本。
 2. 在官方仓库创建 Release 草稿，使用该标签，附上 DMG 和对应的 `.dmg.sha256`。Apple 芯片与 Intel 两种架构的产物放在同一个 Release 中，文件名分别带 `-Mac-AppleSilicon-Notarized` 和 `-Mac-Intel-Notarized` 后缀，各自附校验文件。从 [CHANGELOG.md](../CHANGELOG.md) 提取英语、简体中文和日语变更说明，写明适用架构（Apple Silicon 或 Intel）、最低 macOS 版本、视频依赖和签名状态。预览包同样从匹配标签的干净源码构建，并保留文件名中的 `-preview`。
 3. 核对草稿后公开发布。公开版设为 Latest，匿名访问 `releases/latest` 确认跳转到新标签，并用较旧的 Any2WebP 实测「检查更新」。预览版标记为 Pre-release。从公开地址重新下载 DMG 和校验文件，用 `shasum -a 256 -c` 验算并与本地产物比对。同步验证三语官网的 DMG 和校验文件直链。[GitHub Releases 文档](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+
+## 版本元数据工具
+
+`Scripts/release-metadata.py` 是本地文件工具，使用 Python 3.9 或更新版本，无需网络。以下命令中的 `X.Y.Z` 代表实际版本号。
+
+| 命令 | 作用 |
+| --- | --- |
+| `python3 Scripts/release-metadata.py check` | 只读检查 Cargo、Cargo.lock、Tauri 的版本一致性及三语 README 的 Apple 芯片、Intel 下载链接。 |
+| `python3 Scripts/release-metadata.py app X.Y.Z` | 同步桌面构建版本。 |
+| `python3 Scripts/release-metadata.py downloads --mac X.Y.Z` | 更新已公开的双架构公证版下载引用，同步三语 README。 |
+| `python3 Scripts/release-metadata.py downloads --windows X.Y.Z` | 更新 Windows x64 预览版下载引用。 |
+
+桌面构建版本和公开下载版本各自维护，便于先构建、公证，再于附件公开后更新下载引用。工具仅修改本地版本字段和下载链接，发布说明、签名、公证、Git 标记及 GitHub 发布仍按上述流程操作。
