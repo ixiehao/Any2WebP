@@ -4,13 +4,13 @@
 
 ```sh
 rustup target add wasm32-unknown-unknown
-./website/converter/build.sh
-node website/build.mjs
-node website/verify.mjs
+./Scripts/verify-website.sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/website
 ```
 
-`content.mjs` 保存三语文案，构建脚本复用项目截图、图标、测试动图和许可文件。Mac 正式版按钮通过 GitHub `releases/download/vX.Y.Z/` 直接获取附件，三个语言的 `download/` 路径指向 Apple 芯片版 DMG。Intel 版 DMG 在首屏和安装区提供独立按钮，两种架构各自带 SHA-256 链接。Windows x64 预览版按钮直连对应的预发布附件，安装说明和 SHA-256 链接放在首页的 `#windows-preview`。更新版本时修改 `build.mjs` 中对应平台的版本号，并验证下载和 SHA-256。
+官网验证脚本与 GitHub Pages CI 共用，依次检查版本元数据、测试浏览器转换器、编译 WASM、生成及验证静态页面。可通过第一个参数指定输出目录，默认是 `dist/website`。
+
+`content.mjs` 保存三语文案，构建脚本复用项目截图、图标、测试动图和许可文件。Mac 正式版按钮通过 GitHub `releases/download/vX.Y.Z/` 直接获取附件，三个语言的 `download/` 路径指向 Apple 芯片版 DMG。Intel 版 DMG 在首屏和安装区提供独立按钮，两种架构各自带 SHA-256 链接。Windows x64 预览版按钮直连对应的预发布附件，安装说明和 SHA-256 链接放在首页的 `#windows-preview`。公开下载版本保存在 `releases.mjs` 中，详见[版本元数据工具](../docs/RELEASING.md#版本元数据工具)。
 
 ## 搜索入口
 

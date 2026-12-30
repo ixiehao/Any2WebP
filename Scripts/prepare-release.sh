@@ -13,6 +13,7 @@ case "$mode" in
   --preview|--release-ad-hoc|--stable) ;;
   *) fail "$usage" ;;
 esac
+python3 -B Scripts/release-metadata.py check
 arch="${ANY2WEBP_ARCH:-$(uname -m)}"
 export ANY2WEBP_ARCH="$arch"
 case "$arch" in

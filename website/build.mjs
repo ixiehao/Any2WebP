@@ -6,6 +6,7 @@ import { locales } from "./content.mjs";
 import { guides } from "./guides.mjs";
 import { guideScreens, guideScreenshotPath, guideScreenshotSize } from "./guide-screens.mjs";
 import { bytesPerKB, sizeText } from "../app/byte-size.js";
+import { version, asset, intelAsset, dmg, intelDmg, windowsVersion, windowsTag, windowsExe } from "./releases.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
@@ -14,14 +15,6 @@ const site = "https://ixiehao.github.io/Any2WebP/";
 const repo = "https://github.com/ixiehao/Any2WebP";
 // Tabler Icons Outline v3.49.0, MIT (see THIRD-PARTY-NOTICES.txt).
 const star = "M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245";
-const version = "0.3.0";
-const asset = `Any2WebP-${version}-Mac-AppleSilicon-Notarized.dmg`;
-const intelAsset = `Any2WebP-${version}-Mac-Intel-Notarized.dmg`;
-const dmg = repo + "/releases/download/v" + version + "/" + asset;
-const intelDmg = repo + "/releases/download/v" + version + "/" + intelAsset;
-const windowsVersion = "0.2.32";
-const windowsTag = "v" + windowsVersion + "-preview";
-const windowsExe = repo + "/releases/download/" + windowsTag + "/Any2WebP-" + windowsVersion + "-windows-preview_x64-setup.exe";
 const translations = Object.entries(locales);
 const guideEntries = Object.entries(guides);
 const pageUrl = (t, leaf = "") => site + t.route + leaf;

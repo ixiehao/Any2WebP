@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { guideScreens, guideScreenshotPath, guideScreenshotSize } from "./guide-screens.mjs";
+import { version, dmg, intelDmg as expectedIntelDmg, windowsExe as expectedWindowsExe } from "./releases.mjs";
 
 const output = resolve(process.argv[2] || "dist/website");
 const read = file => readFile(resolve(output, file), "utf8");
@@ -93,6 +94,8 @@ for (const [lang, route] of languages) {
   assert.match(download, /<meta name="robots" content="noindex">/);
   assert.match(download, /http-equiv="refresh" content="0;url=https:\/\/github.com\/ixiehao\/Any2WebP\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\//);
 
+  assert.ok(download.includes('http-equiv="refresh" content="0;url=' + dmg + '"'), route + " download redirect");
+  assert.ok(download.includes('href="' + dmg + '"'), route + " download fallback");
   for (const page of pages) {
     const path = route + page;
     const html = await read(path + "index.html");
@@ -183,6 +186,7 @@ for (const [lang, route] of languages) {
       const windowsAsset = hero.match(/href="(https:\/\/github\.com\/ixiehao\/Any2WebP\/releases\/download\/v([0-9]+\.[0-9]+\.[0-9]+)-preview\/Any2WebP-\2-windows-preview_x64-setup\.exe)"/);
       assert.ok(windowsAsset, url + " links to the Windows x64 preview installer");
       const [, windowsExe, windowsVersion] = windowsAsset;
+      assert.equal(windowsExe, expectedWindowsExe);
       windowsDownloads.add(windowsExe);
       const windowsDetails = html.match(/<article class="install" id="windows-preview">([\s\S]*?)<\/article>/)?.[1];
       assert.ok(windowsDetails?.includes('href="' + windowsExe + '"'));
@@ -213,6 +217,12 @@ for (const [lang, route] of languages) {
       const intelAsset = hero.match(/href="(https:\/\/github\.com\/ixiehao\/Any2WebP\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/Any2WebP-([0-9]+\.[0-9]+\.[0-9]+)-Mac-Intel-Notarized\.dmg)"/);
       assert.ok(intelAsset, url + " links to the Intel installer");
       const [, intelDmg, intelVersion] = intelAsset;
+      assert.equal(intelDmg, expectedIntelDmg);
+      assert.equal(data.softwareVersion, version);
+      assert.equal(data.downloadUrl, dmg);
+      for (const installer of [dmg, intelDmg, windowsExe]) {
+        assert.ok(markdown.includes("](" + installer + ")"), url + " Markdown download link");
+      }
       intelDownloads.add(intelDmg);
       const macDetails = html.match(/<div class="install"><div>[\s\S]*?<\/div><\/div>/)?.[0];
       assert.ok(macDetails?.includes('href="' + intelDmg + '"'));
