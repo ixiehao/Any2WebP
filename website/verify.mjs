@@ -59,6 +59,8 @@ const workspaceSize = { width: 1440, height: 900 };
 const wasm = await readFile(resolve(output, "online-converter.wasm"));
 assert.equal(wasm.subarray(0, 8).toString("hex"), "0061736d01000000");
 assert.match(await read("ONLINE-CONVERTER-NOTICES.txt"), /image-webp/);
+assert.match(await read("libwebp-PATENTS.txt"), /patent/i);
+assert.match(await read("RUST-STANDARD-LIBRARY-COPYRIGHT.html"), /Copyright notices for The Rust Standard Library/);
 
 const sitemap = await read("sitemap.xml");
 assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).sort(), expectedUrls.sort());
@@ -89,12 +91,14 @@ for (const [lang, route] of languages) {
   assert.equal(card.readUInt32BE(20), 630);
   const download = await read(route + "download/index.html");
   assert.match(download, /<meta name="robots" content="noindex">/);
-  assert.match(download, /http-equiv="refresh" content="0;url=https:\/\/github.com\/ixiehao\/Any2WebP\/releases\/latest\/download\//);
+  assert.match(download, /http-equiv="refresh" content="0;url=https:\/\/github.com\/ixiehao\/Any2WebP\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\//);
 
   for (const page of pages) {
     const path = route + page;
     const html = await read(path + "index.html");
     const url = site + path;
+    assert.ok(html.includes(site + "ONLINE-CONVERTER-NOTICES.txt"));
+    assert.ok(html.includes(site + "THIRD-PARTY-NOTICES.txt"));
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
     const description = html.match(/<meta name="description" content="([^"]+)">/)?.[1];
     assert.ok(title && !titles.has(title), url + " must have a unique title");
@@ -206,7 +210,7 @@ for (const [lang, route] of languages) {
       assert.equal(data.author.name, "ixiehao");
       assert.ok(hero.includes('<a class="button" href="' + data.downloadUrl + '"'));
       assert.ok(online.includes('href="' + data.downloadUrl + '"'));
-      const intelAsset = hero.match(/href="(https:\/\/github\.com\/ixiehao\/Any2WebP\/releases\/latest\/download\/Any2WebP-([0-9]+\.[0-9]+\.[0-9]+)-Mac-Intel\.dmg)"/);
+      const intelAsset = hero.match(/href="(https:\/\/github\.com\/ixiehao\/Any2WebP\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/Any2WebP-([0-9]+\.[0-9]+\.[0-9]+)-Mac-Intel\.dmg)"/);
       assert.ok(intelAsset, url + " links to the Intel installer");
       const [, intelDmg, intelVersion] = intelAsset;
       intelDownloads.add(intelDmg);

@@ -15,6 +15,13 @@ if [[ -e "$app" ]]; then
   exit 1
 fi
 
+arch="${ANY2WEBP_ARCH:-$(uname -m)}"
+case "$arch" in
+  arm64) triple=aarch64-apple-darwin ;;
+  x86_64) triple=x86_64-apple-darwin ;;
+  *) printf 'Unsupported macOS architecture: %s\n' "$arch" >&2; exit 1 ;;
+esac
+export ANY2WEBP_ARCH="$arch"
 export MACOSX_DEPLOYMENT_TARGET="$min_version"
 export CARGO_TARGET_DIR="$project/src-tauri/target"
 
@@ -49,18 +56,20 @@ trap 'exit 143' TERM
 printf '%s\n' "$$" > "$lock/pid"
 
 ./Scripts/build-codec.sh
-cargo build --manifest-path src-tauri/Cargo.toml --release --locked --features tauri/custom-protocol
+cargo_args=(--manifest-path src-tauri/Cargo.toml --release --locked --features tauri/custom-protocol)
+cargo_products="$CARGO_TARGET_DIR/release"
+if [[ "$arch" != "$(uname -m)" ]]; then
+  cargo_args+=(--target "$triple")
+  cargo_products="$CARGO_TARGET_DIR/$triple/release"
+fi
+cargo build "${cargo_args[@]}"
 
 mkdir -p "$dist"
 stage="$(mktemp -d "$dist/.any2webp-build.XXXXXXXX")"
 staged_app="$stage/$name.app"
 bundle="$staged_app/Contents"
 mkdir -p "$bundle/MacOS" "$bundle/Resources"
-install -m 755 src-tauri/target/release/any2webp "$bundle/MacOS/any2webp"
-case "$(uname -m)" in
-  arm64) triple=aarch64-apple-darwin ;;
-  x86_64) triple=x86_64-apple-darwin ;;
-esac
+install -m 755 "$cargo_products/any2webp" "$bundle/MacOS/any2webp"
 install -m 755 "src-tauri/binaries/any2webp-codec-$triple" "$bundle/MacOS/any2webp-codec"
 # Remove local debug-map paths if the compiler could not strip them.
 xcrun strip -S "$bundle/MacOS/any2webp"

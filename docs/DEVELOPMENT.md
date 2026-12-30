@@ -2,7 +2,7 @@
 
 ## 本机编译
 
-需要 Apple Silicon Mac、macOS 26.0 或更新版本、当前系统对应的 Xcode 命令行工具、Rust 1.100.0、Python 3.9 或更新版本，以及 Homebrew 的编解码依赖。界面测试使用 Node.js 22 或更新版本。本机验证使用 libwebp 1.6.0 和 GIFLIB 6.1.3。构建环境与运行门槛分开记录：应用和处理进程的最低系统版本均取自 Tauri 配置，当前为 macOS 13.0（Ventura）；构建机仍需上列系统。Intel（`x86_64`）构建入口与架构检查已包含在脚本中。0.2.34 起在 Apple Silicon 主机上交叉产出 Intel 包：`x86_64-apple-darwin` Rust 目标、按目标系统版本编译的 x86_64 静态库，以及让 `uname`、`clang`、`cargo` 指向 x86_64 的编译包装脚本；安装窗口副标题按包架构标注。交叉包已在 Rosetta 下验证处理进程，仍需在 macOS 13 / Intel 实机做 GUI 启动实测。
+需要 Apple Silicon Mac、macOS 26.0 或更新版本、当前系统对应的 Xcode 命令行工具、Rust 1.100.0、Python 3.9 或更新版本，以及 Homebrew 的编解码依赖。界面测试使用 Node.js 22 或更新版本。本机验证使用 libwebp 1.6.0 和 GIFLIB 6.1.3。构建环境与运行门槛分开记录：应用和处理进程的最低系统版本均取自 Tauri 配置，当前为 macOS 13.0（Ventura）；构建机仍需上列系统。Intel（`x86_64`）构建入口与架构检查已包含在脚本中。0.2.34 起在 Apple Silicon 主机上交叉产出 Intel 包：`x86_64-apple-darwin` Rust 目标、按目标系统版本编译的 x86_64 静态库，以及 `ANY2WEBP_ARCH=x86_64` 参数选择目标架构；安装窗口副标题按包架构标注。交叉包已在 Rosetta 下验证处理进程，仍需在 macOS 13 / Intel 实机做 GUI 启动实测。
 
 最低系统版本的选择依据：
 
@@ -19,7 +19,7 @@ open dist/Any2WebP.app
 
 脚本使用支持 WebAssembly 的 Clang 和 Rust 工具链自带的 `rust-lld` 编译画质滤镜。若 Xcode Clang 缺少 `wasm32` 目标，安装 Homebrew 的 `llvm`，再设置 `export ANY2WEBP_WASM_CLANG="$(brew --prefix llvm)/bin/clang"`。原生处理进程仍由 Xcode Clang 构建。已有应用包可以先归档，或通过 `ANY2WEBP_DIST` 指定另一输出目录。
 
-构建会读取锁定的 Cargo 依赖，把第三方版本、许可原文及匹配版本的源码链接写入应用的 `Contents/Resources/RUST-NOTICES.txt`。项目 MIT 许可证、原生库和图标声明及 libwebp 专利授权也随包分发。遇到上游 crate 缺许可原文时，在 [许可补充目录](licenses/README.md)登记其锁定版本与来源。
+构建会读取锁定的 Cargo 依赖，把第三方版本、许可原文及匹配版本的源码链接写入应用的 `Contents/Resources/RUST-NOTICES.txt`。项目 MIT 许可证、原生库和图标声明、libwebp 专利授权以及当前 Rust 工具链标准库版权报告也随包分发。遇到上游 crate 缺许可原文时，在 [许可补充目录](licenses/README.md)登记其锁定版本与来源。
 
 ## 代码入口
 

@@ -12,12 +12,13 @@ const root = resolve(here, "..");
 const output = resolve(process.argv[2] || join(root, "dist/website"));
 const site = "https://ixiehao.github.io/Any2WebP/";
 const repo = "https://github.com/ixiehao/Any2WebP";
-const star = "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z";
+// Tabler Icons Outline v3.49.0, MIT (see THIRD-PARTY-NOTICES.txt).
+const star = "M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245";
 const version = "0.2.35";
 const asset = `Any2WebP-${version}-Mac-AppleSilicon.dmg`;
 const intelAsset = `Any2WebP-${version}-Mac-Intel.dmg`;
-const dmg = repo + "/releases/latest/download/" + asset;
-const intelDmg = repo + "/releases/latest/download/" + intelAsset;
+const dmg = repo + "/releases/download/v" + version + "/" + asset;
+const intelDmg = repo + "/releases/download/v" + version + "/" + intelAsset;
 const windowsVersion = "0.2.32";
 const windowsTag = "v" + windowsVersion + "-preview";
 const windowsExe = repo + "/releases/download/" + windowsTag + "/Any2WebP-" + windowsVersion + "-windows-preview_x64-setup.exe";
@@ -102,10 +103,11 @@ function masthead(t, prefix, leaf = "") {
 
 function footer(t) {
   return '<footer class="container footer"><p class="star-ask"><a href="' + repo +
-    '"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + star + '"/></svg><span>' +
+    '"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + star + '"/></svg><span>' +
     escape(t.starAsk) + '</span></a></p><span>Any2WebP · ' + escape(t.free) +
     '</span><div><a href="' + repo + '">GitHub</a><a href="' + repo + '/issues/new/choose">' +
-    escape(t.support) + '</a></div></footer>';
+    escape(t.support) + '</a><a href="' + site + 'THIRD-PARTY-NOTICES.txt">' + escape(t.thirdPartyNotices) +
+    '</a><a href="' + site + 'ONLINE-CONVERTER-NOTICES.txt">' + escape(t.onlineNotices) + '</a><a href="' + site + 'RUST-STANDARD-LIBRARY-COPYRIGHT.html">Rust</a></div></footer>';
 }
 
 function publicHead(key, t, copy, leaf = "", structuredData = "") {
@@ -401,6 +403,7 @@ const assets = {
   "byte-size.js": "app/byte-size.js",
   "online-converter.wasm": "website/converter/target/wasm32-unknown-unknown/release/any2webp_online.wasm",
   "ONLINE-CONVERTER-NOTICES.txt": "website/converter/target/ONLINE-CONVERTER-NOTICES.txt",
+  "RUST-STANDARD-LIBRARY-COPYRIGHT.html": "website/converter/target/RUST-STANDARD-LIBRARY-COPYRIGHT.html",
   "assets/icon.png": "app/icon.png",
   "assets/hummingbird-poster.png": "website/assets/hummingbird-poster.png",
   "assets/hummingbird-frames.webp": "website/assets/hummingbird-frames.webp",
@@ -410,6 +413,7 @@ const assets = {
   "assets/workspace-zh.png": "docs/assets/any2webp-zh-CN.png",
   "assets/workspace-ja.png": "docs/assets/any2webp-ja.png",
   "THIRD-PARTY-NOTICES.txt": "docs/THIRD-PARTY-NOTICES.txt",
+  "libwebp-PATENTS.txt": "docs/licenses/libwebp-PATENTS.txt",
   "LICENSE": "LICENSE",
 };
 for (const path of [siteIcon, poster, playbackFrames]) assets[path] = "website/" + path;

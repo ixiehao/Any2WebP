@@ -111,7 +111,7 @@ figcaption span { white-space: nowrap; color: var(--muted); }
 .star-ask { flex: 1 0 100%; margin: 0; }
 .star-ask a { display: inline-flex; gap: 7px; align-items: flex-start; color: var(--accent); font-weight: 600; text-decoration: none; }
 .star-ask a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.star-ask svg { width: 14px; height: 14px; flex: none; margin-top: .18em; fill: currentColor; }
+.star-ask svg { width: 14px; height: 14px; flex: none; margin-top: .18em; }
 .download-page { padding-block: 56px; }
 .download-page h1 { margin-block: 26px; font-size: min(2.5rem, 8vw); }
 

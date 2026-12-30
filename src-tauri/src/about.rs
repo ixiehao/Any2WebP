@@ -26,6 +26,7 @@ pub(crate) struct Labels {
     feedback: String,
     local_processing: String,
     license: String,
+    third_party_licenses: String,
 }
 
 #[derive(Default)]
@@ -101,5 +102,17 @@ fn credits(labels: &Labels) -> objc2::rc::Retained<NSMutableAttributedString> {
     append(&labels.feedback, Some(ISSUES));
     append(&format!("\n{}\n", labels.local_processing), None);
     append(&labels.license, Some(LICENSE));
+    append(" · ", None);
+    // The built app ships the complete license texts and source archive URLs.
+    let resources = std::env::current_exe().ok().and_then(|path| {
+        let directory = path.parent()?.parent()?.join("Resources");
+        if !directory.join("RUST-NOTICES.txt").is_file() {
+            return None;
+        }
+        let url = NSURL::fileURLWithPath_isDirectory(&NSString::from_str(directory.to_str()?), true);
+        url.absoluteString().map(|value| value.to_string())
+    });
+    let notices = resources.as_deref().unwrap_or("https://github.com/ixiehao/Any2WebP/blob/main/NOTICE.md");
+    append(&labels.third_party_licenses, Some(notices));
     credits
 }

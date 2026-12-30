@@ -13,7 +13,8 @@ case "$mode" in
   --preview|--release-ad-hoc|--stable) ;;
   *) fail "$usage" ;;
 esac
-arch="$(uname -m)"
+arch="${ANY2WEBP_ARCH:-$(uname -m)}"
+export ANY2WEBP_ARCH="$arch"
 case "$arch" in
   arm64) chip=AppleSilicon; chip_label="Apple Silicon" ;;
   x86_64) chip=Intel; chip_label=Intel ;;
@@ -52,8 +53,13 @@ if [[ "$mode" == "--stable" ]]; then
   profile="${ANY2WEBP_NOTARY_PROFILE:-}"
   [[ "$identity" == "Developer ID Application: "* && -n "$profile" ]] ||
     fail "公证版需要 Developer ID Application 签名和已存储的公证配置。"
+  security find-identity -v -p codesigning | grep -Fq -- "\"$identity\"" ||
+    fail "Developer ID Application 签名身份不可用。"
+  xcrun notarytool history --keychain-profile "$profile" --output-format json >/dev/null ||
+    fail "公证钥匙串配置无法认证。"
   signing="Developer ID Application"
   notarization="Apple-notarized"
+  suffix="-Notarized"
 fi
 
 releases="${ANY2WEBP_RELEASES_DIR:-$project/dist/releases}"
@@ -129,14 +135,27 @@ codesign --verify --deep --strict "$app"
 artifact="$name-$version-Mac-$chip$suffix.dmg"
 image="$stage/$artifact"
 background="$scratch/background.png"
+volume_name="$name $version"
+if [[ "$mode" == --preview ]]; then volume_name+=" Preview"; fi
 /usr/bin/swift Scripts/create-dmg-background.swift "$background" "$name" "$min_version" "$chip_label"
 PYTHONDONTWRITEBYTECODE=1 "$dmg_python" -m dmgbuild -s Scripts/dmg-layout.py \
-  -D app="$app" -D background="$background" "$name $version${suffix:+ Preview}" "$image"
+  -D app="$app" -D background="$background" "$volume_name" "$image"
 if [[ "$mode" == "--stable" ]]; then
-  codesign --timestamp --sign "$identity" "$image"
-  xcrun notarytool submit "$image" --keychain-profile "$profile" --wait --output-format json > "$scratch/notary.json"
-  [[ "$(plutil -extract status raw -o - "$scratch/notary.json")" == "Accepted" ]] ||
-    fail "Apple 公证未通过，提交 ID：$(plutil -extract id raw -o - "$scratch/notary.json")"
+  codesign --timestamp --sign "$identity" --identifier "$identifier.dmg.$arch" "$image"
+  codesign --verify --strict --verbose=2 "$image"
+  evidence_root="${ANY2WEBP_NOTARY_EVIDENCE_DIR:-$releases/notary-evidence}"
+  evidence="$evidence_root/$tag-$arch"
+  mkdir -p "$evidence_root"
+  mkdir "$evidence" || fail "公证记录目录已存在：$evidence"
+  cp -p "$image" "$evidence/$artifact"
+  (cd "$evidence" && shasum -a 256 "$artifact" > submitted.sha256)
+  xcrun notarytool submit "$image" --keychain-profile "$profile" --output-format json | tee "$evidence/submission.json"
+  submission_id="$(plutil -extract id raw -o - "$evidence/submission.json")"
+  printf 'Apple 公证提交 ID：%s\n' "$submission_id"
+  xcrun notarytool wait "$submission_id" --keychain-profile "$profile" --output-format json | tee "$evidence/result.json"
+  xcrun notarytool log "$submission_id" --keychain-profile "$profile" "$evidence/notary-log.json"
+  [[ "$(plutil -extract status raw -o - "$evidence/result.json")" == "Accepted" ]] ||
+    fail "Apple 公证未通过，提交 ID：$submission_id"
   xcrun stapler staple "$image"
   xcrun stapler validate "$image"
   codesign --verify "$image"
@@ -151,11 +170,16 @@ fi
 mounted=true
 bundle="$scratch/mounted/$name.app/Contents"
 codesign --verify --deep --strict "$bundle/.."
+if [[ "$mode" == "--stable" ]]; then
+  codesign -dv --verbose=4 "$bundle/.." 2>&1
+  codesign -dv --verbose=4 "$bundle/MacOS/any2webp-codec" 2>&1
+  spctl --assess --type execute --verbose=4 "$bundle/.."
+fi
 PYTHONDONTWRITEBYTECODE=1 "$dmg_python" Scripts/dmg-layout.py "$scratch/mounted" "$name.app"
 [[ "$(plutil -extract CFBundleIdentifier raw -o - "$bundle/Info.plist")" == "$identifier" ]] || fail "包标识不一致。"
 [[ "$(plutil -extract CFBundleShortVersionString raw -o - "$bundle/Info.plist")" == "$version" ]] || fail "包版本不一致。"
 [[ "$(plutil -extract LSMinimumSystemVersion raw -o - "$bundle/Info.plist")" == "$min_version" ]] || fail "最低系统版本不一致。"
-for notice in LICENSE THIRD-PARTY-NOTICES.txt libwebp-PATENTS.txt RUST-NOTICES.txt; do
+for notice in LICENSE THIRD-PARTY-NOTICES.txt libwebp-PATENTS.txt RUST-NOTICES.txt RUST-STANDARD-LIBRARY-COPYRIGHT.html; do
   [[ -s "$bundle/Resources/$notice" ]] || fail "安装包缺少许可文件：$notice"
 done
 for executable in any2webp any2webp-codec; do

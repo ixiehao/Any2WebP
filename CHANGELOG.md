@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- English. Developer ID–signed, Apple-notarized Mac installers for Apple Silicon and Intel, with clearer third-party license acknowledgments and access to bundled license files.
+- 简体中文。提供经过 Developer ID 签名和 Apple 公证的 Apple 芯片及 Intel Mac 安装包，完善第三方许可声明，方便查看随包许可文件。
+- 日本語。Apple シリコン版・Intel 版の Mac インストーラーを Developer ID で署名し、Apple の公証に対応。サードパーティのライセンス表記と同梱ライセンスへのアクセスを改善しました。
+
 ## 0.2.35
 
 - English. Speed up target-size WebP exports of long animations by stopping candidates that cannot improve the result.

@@ -313,6 +313,7 @@ const catalog = {
   aboutFeedback: ["反馈", "Feedback", "フィードバック"],
   aboutLocalProcessing: ["图片和视频在 Mac 本机处理。", "Media is processed locally on your Mac.", "画像や動画は Mac 上で処理されます。"],
   aboutLicense: ["MIT 开源许可证", "MIT License", "MIT ライセンス"],
+  aboutThirdPartyLicenses: ["第三方许可", "Third-party licenses", "サードパーティのライセンス"],
   menuHide: ["隐藏 Any2WebP", "Hide Any2WebP", "Any2WebP を隠す"],
   menuHideOthers: ["隐藏其他", "Hide Others", "ほかを隠す"],
   menuServices: ["服务", "Services", "サービス"],
