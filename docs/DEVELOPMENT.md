@@ -34,6 +34,19 @@ open dist/Any2WebP.app
 | `engine/samples/planet.gif` | 原型自制的透明合成动图，24 帧、非等长帧、播放 3 次。 |
 | `Tests/test_codec.py` | 用程序生成的像素和独立 RIFF 读取验证媒体语义。 |
 
+## CI 工具
+
+`Scripts/verify-maintenance.sh` 仅需 Python 3.9+、Bash 和 Git，检查版本元数据、脚本语法及维护工具回归。GitHub Verify 对 PR 和 main 的实际变更选择轻量或完整桌面校验。轻量范围包括 `website/`、三语根 README、`docs/DEVELOPMENT.md`、`docs/RELEASING.md` 和 `docs/promotion/`。涉及其他路径、无法确定差异或手动触发 Verify 时运行完整 Apple Silicon 构建与回归。现有必需检查汇总实际执行结果。
+
+`Scripts/watch-ci.py` 通过已登录的 GitHub CLI 读取指定工作流运行。命令中的 `RUN_ID` 和 `COMMIT_SHA` 分别是 GitHub Actions 运行 ID 与对应的完整 Git SHA，报告路径为新建的 JSON 文件。
+
+```sh
+python3 Scripts/watch-ci.py RUN_ID --sha COMMIT_SHA --report ci-result.json
+python3 Scripts/watch-ci.py RUN_ID --sha COMMIT_SHA --retry-infra --max-attempts 4 --report ci-retry-result.json
+```
+
+默认只监控。开启 `--retry-infra` 后，工具仅重试有 GitHub 官方分配失败注释且尚未执行测试步骤的 Apple Silicon 作业，记录原始作业、尝试次数及最终结果。测试失败、主动取消、身份不匹配及其他未知错误会结束监控并报告。报告记录的是实际工作流结论。
+
 ## 回归
 
 WebP 夹具由 Homebrew 的 `img2webp` 和 `cwebp` 生成。CI 与本地使用同一个回归入口。
