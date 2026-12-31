@@ -10,6 +10,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/website
 
 官网验证脚本与 GitHub Pages CI 共用，依次检查版本元数据、测试浏览器转换器、编译 WASM、生成及验证静态页面。可通过第一个参数指定输出目录，默认是 `dist/website`。
 
+纯官网和文档改动由 Verify 的轻量维护检查及适用的 Website CI 验证。Website 工作流执行浏览器转换器、完整静态页面和许可文件检查，并在 main 分支发布 GitHub Pages。改变桌面相关共享文件时，Verify 同时运行完整 Apple Silicon 回归。工作流范围与监控工具见[开发文档](../docs/DEVELOPMENT.md#ci-工具)。
+
 `content.mjs` 保存三语文案，构建脚本复用项目截图、图标、测试动图和许可文件。Mac 正式版按钮通过 GitHub `releases/download/vX.Y.Z/` 直接获取附件，三个语言的 `download/` 路径指向 Apple 芯片版 DMG。Intel 版 DMG 在首屏和安装区提供独立按钮，两种架构各自带 SHA-256 链接。Windows x64 预览版按钮直连对应的预发布附件，安装说明和 SHA-256 链接放在首页的 `#windows-preview`。公开下载版本保存在 `releases.mjs` 中，详见[版本元数据工具](../docs/RELEASING.md#版本元数据工具)。
 
 ## 搜索入口
