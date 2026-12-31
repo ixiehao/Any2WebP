@@ -10,8 +10,29 @@ permissions:
   contents: read
 
 jobs:
+  classify:
+    name: Classify and check maintenance metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select verification scope
+        id: scope
+        run: |
+          mode="$(python3 -B Scripts/ci-scope.py select)"
+          printf 'mode=%s\n' "$mode" >> "$GITHUB_OUTPUT"
+      - name: Verify maintenance metadata and automation tests
+        run: ./Scripts/verify-maintenance.sh
   macos:
-    name: Build and test on Apple Silicon
+    name: Full Apple Silicon build and tests
+    needs: classify
+    if: needs.classify.outputs.mode == 'full'
     runs-on: macos-26
     timeout-minutes: 25
     env:
@@ -39,3 +60,21 @@ jobs:
           test "$(lipo -archs "$app/Contents/MacOS/any2webp")" = arm64
           test "$(lipo -archs "$app/Contents/MacOS/any2webp-codec")" = arm64
           "$app/Contents/MacOS/any2webp-codec" inspect engine/samples/planet.gif
+  required:
+    # Keep the existing required status-check context on every PR and main push.
+    name: Build and test on Apple Silicon
+    needs: [classify, macos]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require selected checks
+        env:
+          MODE: ${{ needs.classify.outputs.mode }}
+          CLASSIFY_RESULT: ${{ needs.classify.result }}
+          DESKTOP_RESULT: ${{ needs.macos.result }}
+        run: python3 -B Scripts/ci-scope.py gate --mode "$MODE" --classify "$CLASSIFY_RESULT" --desktop "$DESKTOP_RESULT"

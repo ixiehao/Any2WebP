@@ -8,8 +8,7 @@ if (( $# > 1 )); then
 fi
 output="${1:-dist/website}"
 
-python3 -B Scripts/release-metadata.py check
-python3 -B Tests/test_release_metadata.py
+./Scripts/verify-maintenance.sh
 cargo test --manifest-path website/converter/Cargo.toml --locked
 ./website/converter/build.sh
 node website/build.mjs "$output"
