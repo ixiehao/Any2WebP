@@ -1,6 +1,6 @@
 # Support / 支持与反馈 / サポート
 
-- Get builds from [GitHub Releases](https://github.com/ixiehao/Any2WebP/releases) or follow the [source build instructions](docs/DEVELOPMENT.md).
+- Get builds from [GitHub Releases](https://github.com/ixiehao/Any2WebP/releases) or follow the [source build instructions](DEVELOPMENT.md).
 - Use the [issue forms](https://github.com/ixiehao/Any2WebP/issues/new/choose) for a reproducible bug or feature request. For video issues, include the versions shown in **Help → Video Dependencies**. Use a sample you have permission to share.
 - For a possible security vulnerability, follow the [security policy](SECURITY.md).
 

@@ -21,7 +21,7 @@ DOWNLOAD_FIELDS = {
     "mac": r'^export const version = "([^"]+)";$',
     "windows": r'^export const windowsVersion = "([^"]+)";$',
 }
-READMES = ("README.md", "README.zh-CN.md", "README.ja.md")
+READMES = ("README.md", "docs/i18n/README.zh-CN.md", "docs/i18n/README.ja.md")
 REPO = "https://github.com/ixiehao/Any2WebP"
 
 

@@ -94,7 +94,7 @@ Local preview.
 
 ## 0.2.21
 
-Local preview. Use the [release procedure](docs/RELEASING.md) for the signed public distribution.
+Local preview. Use the [release procedure](RELEASING.md) for the signed public distribution.
 
 - English. Added GIF export for images, animations, and trimmed video clips. WebP remains the startup default. GIF supports target-size attempts and synchronized comparison with the original.
 - 简体中文。新增 GIF 导出，支持图片、动图和视频片段。启动默认 WebP。GIF 可按目标体积处理，并和原画面同步预览。
@@ -102,4 +102,4 @@ Local preview. Use the [release procedure](docs/RELEASING.md) for the signed pub
 
 Apple Silicon only. Requires macOS 26.0 or later. Video input needs local FFmpeg and ffprobe. GIF uses binary transparency and 10 ms frame delay increments.
 
-See [development and verification history](docs/DEVELOPMENT.md) for earlier local versions.
+See [development and verification history](DEVELOPMENT.md) for earlier local versions.

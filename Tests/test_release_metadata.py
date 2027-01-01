@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ("src-tauri/tauri.conf.json", "src-tauri/Cargo.toml", "src-tauri/Cargo.lock")
-PUBLIC = ("website/releases.mjs", "README.md", "README.zh-CN.md", "README.ja.md")
+PUBLIC = ("website/releases.mjs", "README.md", "docs/i18n/README.zh-CN.md", "docs/i18n/README.ja.md")
 SCRIPT = "Scripts/release-metadata.py"
 
 
