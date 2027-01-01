@@ -5,7 +5,7 @@
 ## 首次公开源码
 
 1. 检查拟提交文件。源码、公开文档、自制示例和必要的图标可以提交。仅本机使用的设计稿、试用包、归档、缓存和签名材料应留在 Git 之外。
-2. 从干净源码副本运行 `./Scripts/verify.sh`，生成并检查包含许可证的本地应用。确认 README 的三个语言版本、[MIT 许可证](../LICENSE)、[第三方声明](../NOTICE.md)、[隐私说明](../PRIVACY.md)和 [反馈模板](../.github/ISSUE_TEMPLATE/) 与项目实际状态一致。
+2. 从干净源码副本运行 `./Scripts/verify.sh`，生成并检查包含许可证的本地应用。确认 README 的三个语言版本、[MIT 许可证](../LICENSE)、[第三方声明](NOTICE.md)、[隐私说明](PRIVACY.md)和 [反馈模板](../.github/ISSUE_TEMPLATE/) 与项目实际状态一致。
 3. 获得公开源码授权后，在 `ixiehao/Any2WebP` 建立 GitHub 仓库并推送已审阅的初始提交。等待 `Verify` 工作流通过后将其设为默认分支必需检查，并启用 [GitHub 私密漏洞报告](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository)。检查匿名访问是否看得到三语 README、许可证和反馈表单。
 4. 公开源码和公开安装包可分开进行。公开 DMG 按下文选择签名方式，并在发布说明中标注实际签名和公证状态。
 
@@ -38,7 +38,7 @@ dist/.dmg-tools/bin/python3 -m pip install -r Scripts/dmg-requirements.txt
 ## 发布到 GitHub
 
 1. 得到本次公开发布授权后，确认受保护默认分支上的提交、构建来源和 Git tree 一致，在该提交创建 `vX.Y.Z` 标记。标记与已公开产物保留原版本，修复使用新版本。
-2. 在官方仓库创建 Release 草稿，使用该标签，附上 DMG 和对应的 `.dmg.sha256`。Apple 芯片与 Intel 两种架构的产物放在同一个 Release 中，文件名分别带 `-Mac-AppleSilicon-Notarized` 和 `-Mac-Intel-Notarized` 后缀，各自附校验文件。从 [CHANGELOG.md](../CHANGELOG.md) 提取英语、简体中文和日语变更说明，写明适用架构（Apple Silicon 或 Intel）、最低 macOS 版本、视频依赖和签名状态。预览包同样从匹配标签的干净源码构建，并保留文件名中的 `-preview`。
+2. 在官方仓库创建 Release 草稿，使用该标签，附上 DMG 和对应的 `.dmg.sha256`。Apple 芯片与 Intel 两种架构的产物放在同一个 Release 中，文件名分别带 `-Mac-AppleSilicon-Notarized` 和 `-Mac-Intel-Notarized` 后缀，各自附校验文件。从 [CHANGELOG.md](CHANGELOG.md) 提取英语、简体中文和日语变更说明，写明适用架构（Apple Silicon 或 Intel）、最低 macOS 版本、视频依赖和签名状态。预览包同样从匹配标签的干净源码构建，并保留文件名中的 `-preview`。
 3. 核对草稿后公开发布。公开版设为 Latest，匿名访问 `releases/latest` 确认跳转到新标签，并用较旧的 Any2WebP 实测「检查更新」。预览版标记为 Pre-release。从公开地址重新下载 DMG 和校验文件，用 `shasum -a 256 -c` 验算并与本地产物比对。同步验证三语官网的 DMG 和校验文件直链。[GitHub Releases 文档](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
 
 ## 版本元数据工具

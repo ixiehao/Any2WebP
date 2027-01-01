@@ -46,7 +46,7 @@ class ScopeTests(unittest.TestCase):
 
     def test_only_website_and_documentation(self):
         self.write("website/index.html", "updated")
-        self.write("README.zh-CN.md")
+        self.write("docs/i18n/README.zh-CN.md")
         self.write("docs/DEVELOPMENT.md")
         self.write("docs/promotion/sample.png")
         head = self.commit()

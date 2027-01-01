@@ -1,14 +1,14 @@
 # Any2WebP
 
-[English](README.md) · [简体中文](README.zh-CN.md) · 日本語
+[English](../../README.md) · [简体中文](README.zh-CN.md) · 日本語
 
-<p align="center"><img src="docs/promotion/any2webp-overview-ja.webp" width="790" alt="Any2WebP — 画像を変換。 WebP・GIF に。 ローカルで画像の変換、圧縮、アニメーション作成。"></p>
+<p align="center"><img src="../promotion/any2webp-overview-ja.webp" width="790" alt="Any2WebP — 画像を変換。 WebP・GIF に。 ローカルで画像の変換、圧縮、アニメーション作成。"></p>
 
 **Mac で使える、シンプルな WebP 画像変換アプリ。** 写真、スクリーンショット、アニメーション、動画の一部を WebP や GIF に変換できます。ファイルをドラッグして、形式を選んで一括変換。MIT ライセンスのオープンソースで、無料で使えます。
 
-[Apple シリコン版をダウンロード](https://github.com/ixiehao/Any2WebP/releases/download/v0.3.0/Any2WebP-0.3.0-Mac-AppleSilicon-Notarized.dmg) · [Intel 版をダウンロード](https://github.com/ixiehao/Any2WebP/releases/download/v0.3.0/Any2WebP-0.3.0-Mac-Intel-Notarized.dmg) · [Windows x64 プレビュー版](https://ixiehao.github.io/Any2WebP/ja/#windows-preview) · [公式サイト](https://ixiehao.github.io/Any2WebP/ja/) · [MIT ライセンス](LICENSE)
+[Apple シリコン版をダウンロード](https://github.com/ixiehao/Any2WebP/releases/download/v0.3.0/Any2WebP-0.3.0-Mac-AppleSilicon-Notarized.dmg) · [Intel 版をダウンロード](https://github.com/ixiehao/Any2WebP/releases/download/v0.3.0/Any2WebP-0.3.0-Mac-Intel-Notarized.dmg) · [Windows x64 プレビュー版](https://ixiehao.github.io/Any2WebP/ja/#windows-preview) · [公式サイト](https://ixiehao.github.io/Any2WebP/ja/) · [MIT ライセンス](../../LICENSE)
 
-<img src="website/assets/display/workspace-ja-1440.webp" width="720" alt="Any2WebP で青緑のハチドリの GIF と可逆 WebP の書き出し結果を比較">
+<img src="../../website/assets/display/workspace-ja-1440.webp" width="720" alt="Any2WebP で青緑のハチドリの GIF と可逆 WebP の書き出し結果を比較">
 
 *下の比較には、画面にある GIF と可逆 WebP を使っています。*
 
@@ -40,9 +40,9 @@ Any2WebP で **「青緑のハチドリ」** の GIF を可逆 WebP に書き出
 
 2 枚のプレビューは同じ最初のフレームです。形式名を選ぶと元のアニメーションを開けます。
 
-| [GIF · 1.08 MB](docs/assets/hummingbird-loop.gif) | [WebP · 748.9 KB](docs/assets/hummingbird-loop.webp) |
+| [GIF · 1.08 MB](../assets/hummingbird-loop.gif) | [WebP · 748.9 KB](../assets/hummingbird-loop.webp) |
 | --- | --- |
-| <img src="website/assets/display/hummingbird-poster.webp" width="230" alt="青緑のハチドリとコーラルオレンジの花、GIF 版"> | <img src="website/assets/display/hummingbird-poster.webp" width="230" alt="青緑のハチドリとコーラルオレンジの花、WebP 版"> |
+| <img src="../../website/assets/display/hummingbird-poster.webp" width="230" alt="青緑のハチドリとコーラルオレンジの花、GIF 版"> | <img src="../../website/assets/display/hummingbird-poster.webp" width="230" alt="青緑のハチドリとコーラルオレンジの花、WebP 版"> |
 
 この例の WebP は GIF より **334.5 KB（30.9%）** 小さくなりました。[公式サイトで比較を再生](https://ixiehao.github.io/Any2WebP/ja/#formats) · [Google の WebP FAQ](https://developers.google.com/speed/webp/faq)
 
@@ -64,4 +64,4 @@ Google の比較では、可逆圧縮の WebP は PNG より約 26%、非可逆�
 - 英語、簡体字中国語、日本語に対応します。既定ではシステム設定に従い、macOS の「言語」メニューで変更できます。
 - 「ヘルプ → アップデートを確認」で GitHub Releases の更新を確認できます。
 
-[開発ドキュメント](docs/README.md) · [変更履歴](CHANGELOG.md) · [サポート](SUPPORT.md) · [プライバシー](PRIVACY.md) · [サードパーティーのライセンス](NOTICE.md)
+[開発ドキュメント](../README.md) · [変更履歴](../CHANGELOG.md) · [サポート](../SUPPORT.md) · [プライバシー](../PRIVACY.md) · [サードパーティーのライセンス](../NOTICE.md)

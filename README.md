@@ -1,6 +1,6 @@
 # Any2WebP
 
-English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+English · [简体中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/README.ja.md)
 
 <p align="center"><img src="docs/promotion/any2webp-overview-en.webp" width="790" alt="Any2WebP — Convert images to WebP or GIF, compress and animate files locally."></p>
 
@@ -64,4 +64,4 @@ Google measured about 26% smaller files for lossless WebP versus PNG, and 25–3
 - English, Simplified Chinese, and Japanese are available. The app follows the system by default, with manual selection in the macOS **Language** menu.
 - Use **Help → Check for Updates** to check GitHub Releases.
 
-[Development and testing](docs/README.md) · [Changelog](CHANGELOG.md) · [Support](SUPPORT.md) · [Privacy](PRIVACY.md) · [Third-party notices](NOTICE.md)
+[Development and testing](docs/README.md) · [Changelog](docs/CHANGELOG.md) · [Support](docs/SUPPORT.md) · [Privacy](docs/PRIVACY.md) · [Third-party notices](docs/NOTICE.md)

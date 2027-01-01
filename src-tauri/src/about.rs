@@ -112,7 +112,7 @@ fn credits(labels: &Labels) -> objc2::rc::Retained<NSMutableAttributedString> {
         let url = NSURL::fileURLWithPath_isDirectory(&NSString::from_str(directory.to_str()?), true);
         url.absoluteString().map(|value| value.to_string())
     });
-    let notices = resources.as_deref().unwrap_or("https://github.com/ixiehao/Any2WebP/blob/main/NOTICE.md");
+    let notices = resources.as_deref().unwrap_or("https://github.com/ixiehao/Any2WebP/blob/main/docs/NOTICE.md");
     append(&labels.third_party_licenses, Some(notices));
     credits
 }

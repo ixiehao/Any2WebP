@@ -12,7 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 LIGHT_FILES = {
-    "README.md", "README.zh-CN.md", "README.ja.md",
+    "README.md", "docs/i18n/README.zh-CN.md", "docs/i18n/README.ja.md",
     "docs/DEVELOPMENT.md", "docs/RELEASING.md",
 }
 LIGHT_PREFIXES = ("website/", "docs/promotion/")
